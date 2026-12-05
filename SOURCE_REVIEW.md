@@ -2,7 +2,15 @@
 
 Checked **5 December 2026**, after the first genuine Polymarket collection and Pages deployment succeeded. This is a feasibility review, not a claim that these feeds are connected. No additional accounts, subscriptions, paid trials or integrations were started. Only XOOMAR's documented anonymous API was probed directly during this review; other API conclusions are based on the linked official documentation. Public pages and search-indexed excerpts do not establish a live data pipeline.
 
-The dashboard now has **four source views**: Polymarket saved observations, an attributed XOOMAR gold excerpt, TradingView's official gold technical widget and Dukascopy's official positioning widget (which includes XAU/USD). These are different kinds of integration; only Polymarket has an archived observation feed. No combined sentiment score is calculated. The twelve other sources remain disconnected.
+The dashboard now has **five source views**: Polymarket saved observations, an attributed XOOMAR gold excerpt, TradingView's official gold technical widget, Dukascopy's official positioning widget (which includes XAU/USD), and Trader Sentiments' official gold-only aggregate widget. These are different kinds of integration; only Polymarket has an archived observation feed. No combined sentiment score is calculated. The eleven other sources remain disconnected. Five provider views do not imply five independent underlying datasets.
+
+## Further widget checks
+
+On 5 December 2026 the [Trader Sentiments builder](https://tradersentiments.com/widget/forex-sentiment) explicitly offered a free embeddable widget including gold, with theme, instrument and height settings. Its supported widget was tested with `pairs=XAUUSD` and rendered gold Buy/Sell ratios at mobile width. It is now embedded with the provider backlink and a prominent upstream-overlap warning. General restrictions on scraping remain respected: no internal endpoint is collected and no widget readings are stored in our history.
+
+The [Myfxbook widget catalogue](https://www.myfxbook.com/widgets) and [sentiment builder](https://www.myfxbook.com/get-widget/15/toolbar_widgets) show that an official widget route exists separately from its account-based API, and list XAUUSD. Browser inspection of the builder encountered Cloudflare security verification, so a functioning gold configuration was not established and no widget was added. This does not establish that its API requires fewer credentials or that its free data is undelayed.
+
+[Investing.com's official technical widget](https://www.investing.com/webmaster-tools/technical-summary-box) lists XAU/USD and gold customization, but the browser returned HTTP 403. A generated and working gold embed was not verified, so it remains disconnected. Neither security check was bypassed, and no login, account, subscription or provider contact was initiated.
 
 ## Quick wins implemented after this review
 

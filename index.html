@@ -90,7 +90,15 @@
       </div>
       <p class="secondary"><a href="https://www.dukascopy.com/swiss/english/marketwatch/sentiment/" target="_blank" rel="noopener noreferrer">SWFX Sentiment Index by Dukascopy</a> · Provider widget; not archived as a 9am reading. Check the selected mode; an independent source timestamp is not available here.</p>
     </section>
-    <footer><p>Polymarket observations and the XOOMAR excerpt are saved by GitHub. Refresh checks saved files; it does not trigger collection. Provider widgets load independently when the page opens. Always check dates, source times and the widget interval.</p><p>Different measurements remain separate. No combined sentiment score is calculated. Personal research only.</p></footer>
+    <section class="card" aria-labelledby="tradersentiments-title">
+      <div class="section-heading"><h2 id="tradersentiments-title">Trader Sentiments</h2><span class="pill">Broker aggregate</span></div>
+      <p class="secondary">Gold · XAU/USD. This provider aggregates broker positioning and applies its own interpretation labels.</p>
+      <p class="notice">Overlapping feeds: this aggregate includes sources such as Dukascopy and Myfxbook. It is a comparison view, not another independent sample to add to those providers.</p>
+      <iframe class="provider-frame" src="https://tradersentiments.com/widget/sentiment/forex?theme=dark&amp;layout=table&amp;pairs=XAUUSD&amp;search=true" width="100%" height="360" frameborder="0" title="Trader Sentiments gold positioning widget" loading="lazy"></iframe>
+      <p class="secondary">Live Market Sentiment provided by <a href="https://tradersentiments.com/sentiment/forex" target="_blank" rel="noopener noreferrer">TraderSentiments</a>.</p>
+      <p class="secondary">The widget loads separately through the provider. Its underlying observation times are not independently verified here, and its readings are not archived as 9am observations. If unavailable, <a href="https://tradersentiments.com/sentiment/commodities/xau-usd" target="_blank" rel="noopener noreferrer">open the original gold page</a>.</p>
+    </section>
+    <footer><p>Polymarket observations and the XOOMAR excerpt are saved by GitHub. Refresh checks saved files; it does not trigger collection. Provider widgets load independently when the page opens. Always check dates, source times and the widget interval.</p><p>Five provider views include overlapping underlying feeds. Different measurements remain separate. No combined sentiment score is calculated. Personal research only.</p></footer>
     <noscript><p class="notice">Enable JavaScript to read the saved observation. You can also open <a href="./data/latest.json">the latest JSON file</a>.</p></noscript>
   </main>
 </body>
