@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Gold Sentiment | XAU/USD</title>
+<meta name="theme-color" content="#141a26"/>
+<style>
+  :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #101622; color: #f3f5fa; }
+  * {box-sizing:border-box} body {max-width:540px;margin:0 auto;padding:24px 17px 46px;}
+  .eyebrow{color:#8fa2c0;letter-spacing:.08em;text-transform:uppercase;font-size:12px;font-weight:700}
+  h1{font-size:30px;margin:8px 0 8px;line-height:1.12} .muted{color:#b2bfd2;font-size:13px;line-height:1.55}
+  .card{background:#1b2535;border:1px solid #38475d;border-radius:17px;padding:18px;margin-top:18px}
+  .bar{display:flex;height:15px;overflow:hidden;border-radius:12px;background:#475569;margin:12px 0}.upbar{background:#4da984}.downbar{background:#c77b7b}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.score{padding:15px;border:1px solid #455269;border-radius:13px;background:#242f42}
+  .num{font-size:35px;font-weight:750;letter-spacing:-1px;margin-top:3px}.up{color:#83d7aa}.down{color:#ffadad}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.label{font-size:13px;color:#b5c2d5}
+  .value{font-size:13px;text-align:right} .small{font-size:12px;color:#aab7ca;line-height:1.5}
+  .pill{font-size:12px;border:1px solid #64748b;color:#d2daec;padding:4px 8px;border-radius:100px}
+  .warning{color:#ffd49d}.link{color:#a9caff;text-underline-offset:3px}button{font:inherit;background:#334661;border:1px solid #617698;border-radius:10px;color:white;padding:9px 12px;cursor:pointer}
+  .future{padding:13px;border-radius:12px;border:1px dashed #50647c;margin-top:10px;color:#c7d1e0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="eyebrow">XAU/USD · research dashboard</div><h1>Gold Sentiment</h1>
+<p class="muted">One source at a time. Verified source readings only — never simulated forecasts.</p>
+<div class="card">
+ <div class="row"><strong>Polymarket</strong><span id="status" class="pill">Loading</span></div>
+ <div id="market" class="muted">Retrieving saved market observation…</div>
+ <div class="scores">
+  <div class="score"><div class="label">UP</div><div class="num up" id="up">—</div></div>
+  <div class="score"><div class="label">DOWN</div><div class="num down" id="down">—</div></div>
+ </div>
+ <div class="bar"><div id="upbar" class="upbar" style="width:50%"></div><div id="downbar" class="downbar" style="width:50%"></div></div>
+ <p class="small" id="interpretation">These are prediction-market contract prices, not the percentage of traders who are bullish or bearish.</p>
+ <div class="row"><span class="label">Last collected (UK)</span><span class="value" id="timestamp">—</span></div>
+ <div class="row"><span class="label">Market trading volume</span><span class="value" id="volume">—</span></div>
+ <p class="small warning" id="quality"></p>
+ <div class="row"><a id="link" class="link" href="https://polymarket.com/finance/daily/gold" rel="noopener noreferrer" target="_blank">View original market</a><button onclick="location.reload()">Refresh page</button></div>
+</div>
+<div class="card"><strong>Next sources</strong><div class="future">Kalshi — not connected</div><div class="future">Myfxbook — not connected</div><div class="future">IG UK — not connected</div><div class="future">Kitco — not connected</div></div>
+<p class="small">The page reads the most recently saved GitHub collection. Refresh does not trigger a new API request. Scheduled jobs can be delayed; always check the timestamp. Not investment advice.</p>
+<script>
+const uk = s => s ? new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}).format(new Date(s)) : 'Unknown';
+const pct = p => `${Math.round(Number(p)*100)}%`;
+(async () => {
+  const status=document.getElementById('status');
+  try{
+    const response=await fetch('./data/latest.json?cache='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw Error('Saved observation not available');
+    const d=await response.json();
+    if(!Number.isFinite(+d.up)||!Number.isFinite(+d.down)||!d.market_date||!d.retrieved_at_utc) throw Error('Saved data invalid');
+    document.getElementById('up').textContent=pct(d.up);document.getElementById('down').textContent=pct(d.down);
+    const total=(+d.up)+(+d.down);document.getElementById('upbar').style.width=`${(+d.up)/total*100}%`;
+    document.getElementById('downbar').style.width=`${(+d.down)/total*100}%`;
+    document.getElementById('market').textContent=`Gold Up/Down for ${d.market_date}`;
+    document.getElementById('timestamp').textContent=uk(d.retrieved_at_utc);
+    document.getElementById('volume').textContent=d.volume_usd==null?'Not available':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(d.volume_usd);
+    document.getElementById('link').href=d.market_url || 'https://polymarket.com/finance/daily/gold';
+    const stale=(Date.now()-new Date(d.retrieved_at_utc).getTime())>30*60*60*1000;
+    const snapshot=Boolean(d.test_snapshot);
+    status.textContent=snapshot?'PDF snapshot':stale?'Stale':'Collected';
+    let flags=[];
+    if(snapshot)flags.push('This is the historical PDF snapshot, not an automated live reading.');
+    if(stale)flags.push('Observation is more than 30 hours old.');
+    if(d.volume_usd!=null && d.volume_usd<1000)flags.push('Low recorded trading volume: interpret contract prices cautiously.');
+    if(d.ready===false)flags.push('Market reported ready=false at the time of collection.');
+    document.getElementById('quality').textContent=flags.join(' ');
+  }catch(err){status.textContent='Unavailable';document.getElementById('market').textContent=err.message;document.getElementById('quality').textContent='No simulated values will be shown.'}
+})();
+</script>
+</body>
+</html>
