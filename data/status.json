@@ -1,8 +1,9 @@
 {
   "ok": true,
-  "attempted_at_utc": "2026-12-05T15:59:49.055735Z",
-  "completed_at_utc": "2026-12-05T15:59:49.900733Z",
+  "attempted_at_utc": "2026-12-05T16:01:34.692902Z",
+  "completed_at_utc": "2026-12-05T16:01:34.693329Z",
   "error": null,
+  "deduplicated": true,
   "observation_id": "33a385dca44c1e32708ba77d800806483cbced7bee07b7247046e6d9cfc79f1a",
   "trigger": "push",
   "scheduled_for_utc": null,
