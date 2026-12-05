@@ -2,7 +2,13 @@
 
 Checked **5 December 2026**, after the first genuine Polymarket collection and Pages deployment succeeded. This is a feasibility review, not a claim that these feeds are connected. No additional accounts, subscriptions, paid trials or integrations were started. Only XOOMAR's documented anonymous API was probed directly during this review; other API conclusions are based on the linked official documentation. Public pages and search-indexed excerpts do not establish a live data pipeline.
 
-The dashboard currently has **one connected source: Polymarket**. No combined sentiment score is calculated.
+The dashboard now has **four source views**: Polymarket saved observations, an attributed XOOMAR gold excerpt, TradingView's official gold technical widget and Dukascopy's official positioning widget (which includes XAU/USD). These are different kinds of integration; only Polymarket has an archived observation feed. No combined sentiment score is calculated. The twelve other sources remain disconnected.
+
+## Quick wins implemented after this review
+
+XOOMAR's free licence permits attributed excerpts/figures. The integration publishes a small gold figure with source and collection times and the required source credit. It does not publish the API's raw response, other assets or a XOOMAR history/download feed. The original API response is discarded. The saved figure updates with the 9am UK workflow, with per-source failure and stale warnings.
+
+TradingView's supported iframe embed was tested with `OANDA:XAUUSD`; its default daily technical ratings load through the provider independently of the collection schedule. Dukascopy's current widget was inspected and confirmed to contain XAU/USD; its official embed is integrated without extracting or archiving its values. Both preserve provider links and supported settings. The following matrix records the initial API/rights assessment; these display integrations do not remove the restrictions on independent archival collection described below.
 
 ## Market-implied probabilities
 
