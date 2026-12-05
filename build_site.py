@@ -1,0 +1,16 @@
+"""Package only explicitly public assets. Repository/config files stay out of Pages."""
+from pathlib import Path
+import shutil
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / 'site'
+SITE.mkdir(exist_ok=True)
+for name in ('index.html', 'app.js', 'style.css', 'icon.svg', 'manifest.webmanifest'):
+    shutil.copyfile(ROOT / name, SITE / name)
+(SITE / 'data').mkdir(exist_ok=True)
+for name in ('latest.json', 'status.json', 'history.jsonl', 'history.csv'):
+    source = ROOT / 'data' / name
+    if source.exists():
+        shutil.copyfile(source, SITE / 'data' / name)
+(SITE / '.nojekyll').touch()
+print('Public dashboard packaged in site/')
