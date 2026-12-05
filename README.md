@@ -6,13 +6,14 @@ Personal XAU/USD research dashboard, collecting genuine Polymarket daily Up/Down
 
 ## Free source additions
 
-The dashboard now presents five separate source views:
+The dashboard now presents four separate gold-only source views:
 
 - **Polymarket:** validated saved daily contract prices and actual observation history.
 - **XOOMAR:** one attributed gold composite figure, collected in the same GitHub workflow. Only the excerpt HTML and collection status are published; the full API response is discarded and no raw XOOMAR history/download feed is created. The source and collection times are visible, missing crowd input is explicit, and old values/failures are flagged.
 - **TradingView:** the official technical-analysis widget for `OANDA:XAUUSD`, initially on the daily interval. Ratings come from the provider when the page opens and are not archived or labeled a 9am observation.
-- **Dukascopy:** the official SWFX Sentiment Index widget, confirmed to include `XAU/USD` alongside other instruments. Consumers include individuals, brokers and funds. The provider controls current/historical modes; its consumer/provider sides are not independent samples. No independent timestamp or archival API is inferred.
 - **Trader Sentiments:** its official free widget configured for `XAUUSD` only, with provider attribution intact. This is an aggregated broker-positioning comparison, with an explicit overlap warning for feeds such as Dukascopy and Myfxbook. It is not counted as independent evidence from those sources, and neither its internal requests nor readings are extracted/archived. Its source timestamps are not independently verified by this dashboard.
+
+The user requested XAU/USD only. The separate Dukascopy widget was removed because its current official builder exposes no instrument filter and displays other currency pairs. Its older configurable widget page redirects to the current builder. We do not crop other pairs, invent unsupported parameters, or extract the widget's internal data to reconstruct a gold-only feed. Dukascopy remains an identified upstream in Trader Sentiments' aggregate, not a separate connected dashboard view.
 
 The supported embed configurations retain provider links/branding. The XOOMAR figure includes visible credit and the API's underlying-source attribution under a disclosure. These additions use no paid accounts, subscriptions or API keys. They do not create a blended score. Widgets may be blocked by a browser or provider outage; links to the original providers remain visible.
 
@@ -67,4 +68,4 @@ Source-reported contract prices represent market-implied probabilities, not the 
 
 This is a personal retail research dashboard with attribution. An unrestricted redistribution/data license has not been established; API access does not confer a blanket data license. Commercial market-data redistribution or use by restricted entities requires separate review under the provider's terms. No license to third-party data is granted by this repository.
 
-All 15 additional requested sources were individually assessed after Phase 1 verification; see [the source review](SOURCE_REVIEW.md) for API/account/licensing findings and overlap. Four have now been added in the limited forms described above; the other eleven remain disconnected. Market-implied probabilities, broker/retail positioning, weekly surveys and technical indicators remain separate. Website access alone does not establish permission to collect data, and overlapping underlying feeds must not be double counted.
+All 15 additional requested sources were individually assessed after Phase 1 verification; see [the source review](SOURCE_REVIEW.md) for API/account/licensing findings and overlap. Three are currently added in the limited forms described above; the other twelve are not separate connected views. Market-implied probabilities, broker/retail positioning, weekly surveys and technical indicators remain separate. Website access alone does not establish permission to collect data, and overlapping underlying feeds must not be double counted.

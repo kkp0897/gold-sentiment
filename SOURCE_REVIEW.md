@@ -2,7 +2,11 @@
 
 Checked **5 December 2026**, after the first genuine Polymarket collection and Pages deployment succeeded. This is a feasibility review, not a claim that these feeds are connected. No additional accounts, subscriptions, paid trials or integrations were started. Only XOOMAR's documented anonymous API was probed directly during this review; other API conclusions are based on the linked official documentation. Public pages and search-indexed excerpts do not establish a live data pipeline.
 
-The dashboard now has **five source views**: Polymarket saved observations, an attributed XOOMAR gold excerpt, TradingView's official gold technical widget, Dukascopy's official positioning widget (which includes XAU/USD), and Trader Sentiments' official gold-only aggregate widget. These are different kinds of integration; only Polymarket has an archived observation feed. No combined sentiment score is calculated. The eleven other sources remain disconnected. Five provider views do not imply five independent underlying datasets.
+The dashboard now has **four gold-only source views**: Polymarket saved observations, an attributed XOOMAR gold excerpt, TradingView's official gold technical widget, and Trader Sentiments' official gold-only aggregate widget. These are different kinds of integration; only Polymarket has an archived observation feed. No combined sentiment score is calculated. The twelve other providers are not separate connected views. Four provider views do not imply four independent underlying datasets.
+
+## XAU/USD-only correction
+
+The user requested that the dashboard show only XAU/USD. The separate Dukascopy widget has therefore been removed. Rechecking its current official configurator on 5 December 2026 found settings for theme, border, mode selector and current/historical mode, with no instrument selector. Its older historical-widget configurator redirects to the current builder. The remaining widgets are explicitly configured for `OANDA:XAUUSD` and `pairs=XAUUSD`; no other pair list is embedded. The earlier integration notes below record the original assessment and implementation history, not the current set of visible widgets.
 
 ## Further widget checks
 
