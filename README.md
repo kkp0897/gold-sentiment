@@ -2,6 +2,14 @@
 
 Personal XAU/USD research dashboard, collecting genuine Polymarket daily Up/Down contract prices through its public Gamma and CLOB APIs. No wallet, API key, paid feed or trading account is required. The dashboard does not trade.
 
+**Published dashboard:** https://kkp0897.github.io/gold-sentiment/
+
+## Phase 1 verification
+
+On 5 December 2026, [Actions run 47539368494](https://github.com/kkp0897/gold-sentiment/actions/runs/47539368494) completed live API collection, history commit, artifact upload and Pages deployment successfully. The public JSON matched that run: actual collection **15:59:49 UTC**, market date **7 December 2026**, Up **0.43**, Down **0.57**, volume **$68.94048**, liquidity **$156.4085**, both spreads **0.08**, with `ready=false` explicitly flagged. These are observations from that time, not current quotes promised by this documentation.
+
+Rerunning the same workflow succeeded and retained exactly one canonical history observation with its original ID/time. All 28 offline collector tests passed locally and on GitHub. Edge browser QA at an exact 390px viewport measured no page overflow; saved data, metrics and history rendered on mobile and desktop. Actual iPhone Safari/Home Screen installation was not tested. The native 9am Europe/London schedule is enabled; the first future scheduled firing has not yet been observed.
+
 ## Collection and publication
 
 GitHub Actions runs at **09:00 Europe/London**, including GMT/BST, and on manual dispatch or code changes. GitHub can delay or drop scheduled jobs. Each successful record keeps its actual UTC observation start/completion time. The nominal scheduled target is inferred from the original workflow run creation time because GitHub does not guarantee an intended-fire timestamp; its delay is an estimate, especially for exceptionally late scheduling. Reruns retain the same original run identity. No present-day price is backfilled into an earlier slot.
@@ -44,4 +52,4 @@ Source-reported contract prices represent market-implied probabilities, not the 
 
 This is a personal retail research dashboard with attribution. An unrestricted redistribution/data license has not been established; API access does not confer a blanket data license. Commercial market-data redistribution or use by restricted entities requires separate review under the provider's terms. No license to third-party data is granted by this repository.
 
-Additional sources will be investigated individually after Phase 1 live collection and Pages publication are verified. Market-implied probabilities, broker/retail positioning, weekly surveys and technical indicators must remain separate. No source is connected merely because its website is accessible, and overlapping underlying feeds must not be double counted.
+All 15 additional requested sources were individually assessed after Phase 1 verification; see [the source review](SOURCE_REVIEW.md) for API/account/licensing findings and overlap. They remain disconnected. Market-implied probabilities, broker/retail positioning, weekly surveys and technical indicators must remain separate. No source is connected merely because its website is accessible, and overlapping underlying feeds must not be double counted.

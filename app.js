@@ -94,10 +94,10 @@
       if (number(book?.spread,0,1) && book.spread > .10) warn(label+' has a wide spread (more than 10 percentage points).');
     }
     if (!number(d.volume_usd)) warn('Trading volume is unavailable.');
-    else if (d.volume_usd < 1000) warn('Low recorded trading volume (below $1,000): prices may reflect very few trades.');
+    else if (d.volume_usd < 1000 && !warnings.some(flag => /volume.*low|low.*volume/i.test(flag))) warn('Low recorded trading volume (below $1,000): prices may reflect very few trades.');
     if (!number(d.liquidity_usd)) warn('Liquidity is unavailable.');
-    else if (d.liquidity_usd < 1000) warn('Low recorded liquidity (below $1,000): prices may be sensitive to small orders.');
-    if (d.ready === false) warn('The market reported ready=false.');
+    else if (d.liquidity_usd < 1000 && !warnings.some(flag => /liquidity.*low|low.*liquidity/i.test(flag))) warn('Low recorded liquidity (below $1,000): prices may be sensitive to small orders.');
+    if (d.ready === false && !warnings.some(flag => flag.includes('ready=false'))) warn('The market reported ready=false.');
     if (d.accepting_orders === false) warn('The market was not accepting orders at collection.');
     if (now-Date.parse(d.retrieved_at_utc) > 30*HOUR) warn('The saved observation is more than 30 hours old.','Stale');
     if (now >= Date.parse(d.ends_at_utc)) warn('This market has ended. These are its saved prices; a later market has not yet been collected.','Market ended');
