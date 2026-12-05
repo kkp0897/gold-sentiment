@@ -44,7 +44,11 @@ jobs:
         id: observation
         continue-on-error: true
         run: python collector.py
-      - name: Preserve observations and failure status
+      - name: Collect attributed XOOMAR gold excerpt
+        id: xoomar
+        continue-on-error: true
+        run: python collect_extras.py
+      - name: Preserve observations, excerpt and failure status
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -108,4 +112,10 @@ jobs:
           if not status['ok']:
               raise SystemExit('Source collection failed; dashboard now displays the failure status')
           print('Published collection verified for this workflow run')
+          with urlopen(urljoin(os.environ['PAGE_URL'], 'data/xoomar-status.json') + '?run=' + os.environ['GITHUB_RUN_ID'], timeout=20) as response:
+              extras = json.load(response)
+          if not extras['ok']:
+              raise SystemExit('XOOMAR failed; dashboard displays source-specific failure status')
+          if extras.get('collection_key') != 'github-run:' + os.environ['GITHUB_RUN_ID']:
+              raise SystemExit('Published XOOMAR status does not match this workflow run')
           PY

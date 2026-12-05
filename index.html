@@ -13,6 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
+  <script src="./extras.js" defer></script>
 </head>
 <body>
   <main>
@@ -59,7 +60,37 @@
       <p id="history-status" class="secondary" role="status">Loading saved history…</p>
       <div class="table-scroll" tabindex="0" aria-label="Observation history, scroll horizontally if needed"><table id="history-table" hidden><thead><tr><th scope="col">Collected (UK)</th><th scope="col">Market date</th><th scope="col">Up</th><th scope="col">Down</th></tr></thead><tbody id="history-body"></tbody></table></div>
     </section>
-    <footer><p>This page reads saved GitHub collections. Refreshing checks those files; it does not request a new Polymarket reading. The latest successful observation remains visible if a later collection fails. Always check its market date and timestamps.</p><p>One connected source: <a href="https://polymarket.com" target="_blank" rel="noopener noreferrer">Polymarket</a>. Other sources will be assessed individually. Personal research only.</p></footer>
+    <section class="card" aria-labelledby="xoomar-title">
+      <div class="section-heading"><h2 id="xoomar-title">XOOMAR</h2><span class="pill">Composite indicator</span></div>
+      <p class="secondary">Saved gold excerpt · daily collection target 9am UK</p>
+      <p id="xoomar-status" class="secondary" role="status">Checking saved excerpt…</p>
+      <iframe id="xoomar-frame" class="excerpt-frame" title="Attributed XOOMAR gold composite excerpt" hidden></iframe>
+      <p class="secondary"><a href="https://xoomar.com/markets/sentiment/gold" target="_blank" rel="noopener noreferrer">View XOOMAR gold data and methodology</a></p>
+    </section>
+    <section class="card" aria-labelledby="tradingview-title">
+      <div class="section-heading"><h2 id="tradingview-title">TradingView</h2><span class="pill">Technical analysis</span></div>
+      <p class="secondary">Gold / US dollar · OANDA price feed. Moving averages and oscillators; separate from trader positioning and market-implied probabilities.</p>
+      <div class="tradingview-widget-container" style="height:425px;width:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+        <script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
+        {"interval":"1D","width":"100%","height":425,"isTransparent":false,"symbol":"OANDA:XAUUSD","showIntervalTabs":true,"displayMode":"single","locale":"en","colorTheme":"dark"}
+        </script>
+      </div>
+      <p class="secondary"><a href="https://www.tradingview.com/symbols/XAUUSD/technicals/?exchange=OANDA" target="_blank" rel="noopener noreferrer">Gold technical analysis by TradingView</a></p>
+      <p class="secondary">The provider widget loads separately when you open this page. Its selected interval is not a saved 9am observation. If it is blank or unavailable, use the provider link above.</p>
+    </section>
+    <section class="card" aria-labelledby="dukascopy-title">
+      <div class="section-heading"><h2 id="dukascopy-title">Dukascopy</h2><span class="pill">SWFX positioning</span></div>
+      <p class="secondary">Liquidity-consumer positions include individuals, brokers and funds. Liquidity providers are the opposite side of the same trades.</p>
+      <p class="secondary">Find gold under <strong>XAU/USD</strong>. The official widget also includes other instruments.</p>
+      <div id="dukascopy-widget">
+      <script src="https://widgets.dukascopy.com/embed/embed.js" async>
+      {"type":"sentiment","theme":"dark","border":false,"lang":"en","params":{"modeSelector":true,"mode":"current"}}
+      </script>
+      </div>
+      <p class="secondary"><a href="https://www.dukascopy.com/swiss/english/marketwatch/sentiment/" target="_blank" rel="noopener noreferrer">SWFX Sentiment Index by Dukascopy</a> · Provider widget; not archived as a 9am reading. Check the selected mode; an independent source timestamp is not available here.</p>
+    </section>
+    <footer><p>Polymarket observations and the XOOMAR excerpt are saved by GitHub. Refresh checks saved files; it does not trigger collection. Provider widgets load independently when the page opens. Always check dates, source times and the widget interval.</p><p>Different measurements remain separate. No combined sentiment score is calculated. Personal research only.</p></footer>
     <noscript><p class="notice">Enable JavaScript to read the saved observation. You can also open <a href="./data/latest.json">the latest JSON file</a>.</p></noscript>
   </main>
 </body>

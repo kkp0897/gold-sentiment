@@ -5,10 +5,10 @@ import shutil
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / 'site'
 SITE.mkdir(exist_ok=True)
-for name in ('index.html', 'app.js', 'style.css', 'icon.svg', 'manifest.webmanifest'):
+for name in ('index.html', 'app.js', 'extras.js', 'style.css', 'icon.svg', 'manifest.webmanifest'):
     shutil.copyfile(ROOT / name, SITE / name)
 (SITE / 'data').mkdir(exist_ok=True)
-for name in ('latest.json', 'status.json', 'history.jsonl', 'history.csv'):
+for name in ('latest.json', 'status.json', 'history.jsonl', 'history.csv', 'xoomar.html', 'xoomar-status.json'):
     source = ROOT / 'data' / name
     if source.exists():
         shutil.copyfile(source, SITE / 'data' / name)
