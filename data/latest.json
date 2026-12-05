@@ -12,32 +12,32 @@
   "market_slug": "xauusd-up-or-down-on-december-7-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-7-2026",
   "ends_at_utc": "2026-12-07T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-05T16:32:09.132673Z",
-  "retrieved_at_utc": "2026-12-05T16:32:10.054463Z",
-  "source_updated_at_utc": "2026-12-05T16:30:18.859768Z",
-  "up": 0.425,
-  "down": 0.575,
+  "observation_started_at_utc": "2026-12-05T17:39:27.268121Z",
+  "retrieved_at_utc": "2026-12-05T17:39:28.083094Z",
+  "source_updated_at_utc": "2026-12-05T17:38:18.787470Z",
+  "up": 0.44,
+  "down": 0.56,
   "volume_usd": 68.94048,
-  "liquidity_usd": 143.2217,
+  "liquidity_usd": 138.7385,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239360",
-      "timestamp_utc": "2026-12-05T16:32:09.146000Z",
-      "hash": "a16988f108f5895e65d37c1a29303b35a906e302",
-      "best_bid": 0.38,
-      "best_ask": 0.48,
+      "timestamp_utc": "2026-12-05T17:38:23.889000Z",
+      "hash": "649510ba9505b6c49dd69108154f1a63231b9658",
+      "best_bid": 0.39,
+      "best_ask": 0.49,
       "spread": 0.1,
       "last_trade_price": 0.5
     },
     "Down": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239361",
-      "timestamp_utc": "2026-12-05T16:32:09.880000Z",
-      "hash": "e58fa4ad0ed506ede4c349b1ce50ce0db0d7726a",
-      "best_bid": 0.53,
-      "best_ask": 0.62,
-      "spread": 0.09,
+      "timestamp_utc": "2026-12-05T17:38:23.889000Z",
+      "hash": "ec80dfb7778daa186b7a65d2ebc8260bfd3c2337",
+      "best_bid": 0.51,
+      "best_ask": 0.61,
+      "spread": 0.1,
       "last_trade_price": 0.5
     }
   },
@@ -50,6 +50,6 @@
   "scheduled_for_utc": null,
   "schedule_basis": null,
   "delay_seconds": null,
-  "collection_key": "github-run:47542555685",
-  "observation_id": "17091ad8f50b62b72763dbabcbfb94786fb1b82fd435e6374bbc0dde488c6e69"
+  "collection_key": "github-run:47549083690",
+  "observation_id": "6e23d2f8d698b9a4e394dfc21bccb2b4fc1a9284894da3344529a877854fc185"
 }
