@@ -17,6 +17,8 @@ Dukascopy remains removed as a separate view because its current supported widge
 
 ## Shared presentation and data contract
 
+Presentation update: the main view now follows the subsequently supplied compact source-list reference. Summary rows show each source, its genuine bullish/bearish percentages where accessible, one percentage split bar and its measurement type. The standardized three-metric layout, neutral availability, changes, UK times, horizons, quality and provider displays are retained within expandable source details. Unknown splits are muted patterned tracks; totals over 100% are not normalized into a misleading bar. The reference's example providers/readings are not imported.
+
 `source-model.js` provides one common source object for all four adapters; `source-schema.json` documents that structure. The model is constructed in browser memory from the original saved files or the source's documented widget capabilities. It contains source identity, XAU/USD instrument, measurement type, mode, horizon, bullish/bearish/neutral metrics, change units, source/collection times, availability, quality flags, original-file references and comparison identity.
 
 Every card uses the same renderer and ordering: source/status, type and horizon, three percentage slots with individual bars, percentage-point changes, comparison reference, source update and collection times in Europe/London, data/history availability, quality notices, original provider view and source link. Missing metrics are null in the model and displayed as `—`, with patterned unavailable bars and a reason. A genuine source-reported zero remains `0%`.

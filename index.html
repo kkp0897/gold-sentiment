@@ -3,40 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101622">
+  <meta name="theme-color" content="#1c1c1c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gold Sentiment">
   <meta name="description" content="Four gold-only sources with clear sentiment types, honest data availability, UK timestamps and preserved observation history.">
   <title>Gold Sentiment | XAU/USD</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=standard-1">
-  <script src="./source-model.js?v=standard-1" defer></script>
-  <script src="./app.js?v=standard-1" defer></script>
+  <link rel="stylesheet" href="./style.css?v=compact-1">
+  <script src="./source-model.js?v=compact-1" defer></script>
+  <script src="./app.js?v=compact-1" defer></script>
 </head>
 <body>
-  <main>
+  <main class="dashboard-panel">
     <header class="page-header">
-      <div class="eyebrow">XAU/USD · Personal research</div>
-      <h1>Gold Sentiment</h1>
-      <p class="intro">Four sources. One clear layout. Each reading keeps its original meaning.</p>
-      <div class="schedule"><span>Collection target</span><strong>9:00am UK</strong><span class="secondary">GMT / BST · saved sources only · runs may be delayed</span></div>
-      <p class="secondary">Probabilities, positioning and technical ratings measure different things. No survey source is connected and no combined sentiment score is calculated.</p>
-      <div class="refresh-row"><button id="refresh" type="button">Refresh saved data</button><p id="refresh-status" class="secondary" aria-live="polite">Checking saved files…</p></div>
+      <h1>Gold sentiment — XAUUSD</h1>
+      <div class="list-heading" aria-hidden="true"><span>Source</span><span class="bullish">Bullish</span><span class="bearish">Bearish</span></div>
     </header>
     <p id="page-error" class="notice" role="status" hidden></p>
     <div id="sources" aria-label="Gold sentiment sources"></div>
-    <section class="card" aria-labelledby="history-title">
+    <details class="history-panel"><summary>Observation history</summary><section aria-labelledby="history-title">
       <div class="section-heading"><h2 id="history-title">Original observation history</h2><a href="./data/history.csv" download>CSV</a></div>
       <p class="secondary">Polymarket only · actual collection times, newest first. Separate market dates identify separate daily contracts. Other sources have no archived percentage history.</p>
       <p id="history-status" class="secondary" role="status">Loading original history…</p>
       <div class="table-scroll" tabindex="0" aria-label="Original Polymarket observation history"><table id="history-table" hidden><thead><tr><th scope="col">Collected (UK)</th><th scope="col">Market date</th><th scope="col">Up</th><th scope="col">Down</th></tr></thead><tbody id="history-body"></tbody></table></div>
       <p class="secondary"><a href="./data/history.jsonl" download>Download original JSONL records</a></p>
-    </section>
+    </section></details>
     <footer>
-      <p>Polymarket and the attributed XOOMAR excerpt are collected on GitHub. Refresh checks saved files; it does not trigger collection. Provider widgets load separately and keep their own designs and data access controls.</p>
-      <p>“—” means unavailable, unreported or not accessible as a numeric feed. It never means zero. Percentage-point changes compare earlier observations of the same source, measurement and daily contract only.</p>
-      <p>All displayed instruments are gold/XAUUSD. Broker aggregates can overlap. Personal research only.</p>
+      <p>Saved readings and provider views. “—” means unavailable, never zero. No combined score.</p>
+      <div class="refresh-row"><span class="secondary">Collection target: <strong>9am UK</strong> · GMT/BST</span><button id="refresh" type="button">Refresh saved data</button></div>
+      <p id="refresh-status" class="secondary" aria-live="polite">Checking saved files…</p>
+      <details class="about-readings"><summary>About these readings</summary>
+      <p>Probabilities, positioning and technical ratings measure different things. No survey source is connected. Polymarket and the attributed XOOMAR excerpt are collected on GitHub; jobs may be delayed. Provider widgets load separately and retain their own designs and controls.</p>
+      <p>Refresh checks saved files; it does not trigger collection. Percentage-point changes in Details compare earlier observations of the same source and daily contract only. Unfilled bar space is unreported, not an invented neutral percentage.</p>
+      <p>All displayed instruments are gold/XAUUSD. Broker aggregates can overlap. Personal research only.</p></details>
     </footer>
     <noscript><p class="notice">Enable JavaScript to view the dashboard. Original <a href="./data/latest.json">Polymarket data</a> and the <a href="./data/xoomar.html">attributed XOOMAR excerpt</a> remain available.</p></noscript>
   </main>

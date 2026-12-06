@@ -6,6 +6,8 @@ Personal XAU/USD research dashboard, collecting genuine Polymarket daily Up/Down
 
 ## Standardized existing sources
 
+The primary view now follows the user's compact visual reference: a single charcoal panel, source names with right-aligned bullish/bearish percentages, one unscaled split bar per source, and a muted measurement label. All detailed neutral values, pp changes, UK timestamps, quality checks and original provider views remain in expandable source details; history is also expandable. Unavailable splits use a muted patterned bar, not a fabricated 50/50 split. Example providers and figures from the reference image were not added.
+
 The four existing views now share one source model, [documented JSON schema](source-schema.json) and card renderer. The [source audit](SOURCE_AUDIT.md) inventories each source, available metrics, missing data, history and remaining limitations. All summary times use Europe/London. Available percentages have individual bars; missing percentages and changes remain null and display `—`, never a manufactured zero. Polymarket changes compare the same daily contract only. XOOMAR retains its original composite score, and provider-only readings stay inside their supported widgets. No new sources or combined score are added by this standardization.
 
 The original source files and historical observations remain authoritative and are not migrated or rewritten by the display adapters. `source-model.js` constructs the common objects in browser memory from those inputs. The old `extras.js` is retained in Git history/workspace for reference but is not loaded or packaged.

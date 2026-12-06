@@ -72,6 +72,13 @@
     return validate(s);
   }
   function unavailable(id,error) {const s=create(id);s.availability.detail=error||s.availability.detail;return s;}
+  function barLayout(percentages) {
+    const segments=['bullish','bearish','neutral'].map(key=>({key,value:percentages[key]?.value??null}));
+    const known=segments.filter(s=>finite(s.value,0,100)),total=known.reduce((sum,s)=>sum+s.value,0);
+    if(!known.length)return {available:false,segments:[],reason:'Percentages unavailable; no split is inferred.'};
+    if(total>100+1e-8)return {available:false,segments:[],reason:'Reported percentages exceed 100%; values are shown unchanged and the bar is unavailable.'};
+    return {available:true,segments:known,reason:total<100?'Unfilled space is unreported; it is not a neutral reading.':null};
+  }
   function validate(s) {
     if(s.schema_version!==1||!CATALOG.some(d=>d.id===s.id)||!TYPES.includes(s.type)||s.instrument!=='XAU/USD')throw Error('Invalid common source identity.');
     for(const key of ['bullish','bearish','neutral']){const m=s.percentages[key];if(!m||(m.value!==null&&!finite(m.value,0,100))||(m.change_pp!==null&&!finite(m.change_pp,-100,100))||(m.value===null&&m.change_pp!==null))throw Error('Invalid percentage or change.');}
@@ -90,5 +97,5 @@
     if(d){for(const name of ['Up','Down']){const b=d.orderbooks?.[name];if(!b||!stamp(b.timestamp_utc))flags.push(name+' order-book timestamp is unavailable.');else if(now-Date.parse(b.timestamp_utc)>3600000)flags.push(name+' order book is over one hour old.');}}
     return {state,flags:[...new Set(flags)]};
   }
-  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,validate,health};
+  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,barLayout,validate,health};
 });
