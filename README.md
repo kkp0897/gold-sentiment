@@ -10,6 +10,8 @@ The four existing views now share one source model, [documented JSON schema](sou
 
 The original source files and historical observations remain authoritative and are not migrated or rewritten by the display adapters. `source-model.js` constructs the common objects in browser memory from those inputs. The old `extras.js` is retained in Git history/workspace for reference but is not loaded or packaged.
 
+The standardized revision passed **55 tests**, both genuine API collections and Pages deployment in [run 47630790455](https://github.com/kkp0897/gold-sentiment/actions/runs/47630790455). The five pre-existing history records and CSV rows remained unchanged; the collector appended one genuine new observation. Live mobile verification confirmed four standardized gold-only cards. This run was code-triggered; the unchanged 9am UK schedule is active but its clock-triggered dispatch was not yet observed during this audit.
+
 ## Free source additions
 
 The dashboard now presents four separate gold-only source views:

@@ -49,4 +49,14 @@ Original history remains downloadable in JSONL and CSV. Display sorting/deduplic
 
 Remaining limitations: widget-only values/times cannot be copied into fully native numeric summaries or pp histories without a permitted data feed; XOOMAR has no percentage split or numeric history; no survey population is currently represented; actual iPhone Safari/Home Screen behavior is not directly tested. Scheduled GitHub jobs can be delayed; all data retains actual observation times.
 
+## Completed live verification
+
+[GitHub Actions run 47630790455](https://github.com/kkp0897/gold-sentiment/actions/runs/47630790455) passed all **55 checks** (33 Python collector tests and 22 Node common-model tests), both real API collection steps, the history/status commit, Pages packaging, deployment and public-status verification. Both published status files reported success with that exact run identity. The common schema was publicly reachable and listed exactly the four audited sources.
+
+After deployment, the original five JSONL observations remained an unchanged prefix of the six-record history, original CSV rows were unchanged and all observation IDs were unique. The added sixth record was a genuine observation from the existing collector, not a migration, backfill or simulated reading. Polymarket and XOOMAR retained their original data formats.
+
+Live 390px browser verification confirmed four identically structured cards, correct measurement types, UK time fields, a real same-contract +1/−1 pp comparison, absent rather than zero neutral values, unchanged composite score, no non-gold pair list and no horizontal overflow. Trader Sentiments' gold-only native widget rendered inside its common card. Original XOOMAR credit and the TradingView native widget were also checked during the desktop/mobile QA. In-memory invalid-response checks retained prior valid readings and showed refresh warnings; no test values were saved to production data.
+
+The successful live verification run was **push-triggered**. The `09:00 Europe/London` schedule is unchanged and active, but a schedule-triggered dispatch had not appeared at the audit check. A successful code-triggered pipeline is not evidence that the clock-based trigger has fired; that remains an explicit scheduling verification limit.
+
 Provider references: [Polymarket API](https://docs.polymarket.com/getting-started/api), [XOOMAR excerpt/data terms](https://xoomar.com/terms), [TradingView data FAQ](https://www.tradingview.com/widget-docs/faq/data/), [Trader Sentiments supported widget builder](https://tradersentiments.com/widget/forex-sentiment).
