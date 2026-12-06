@@ -62,3 +62,7 @@ Live 390px browser verification confirmed four identically structured cards, cor
 The successful live verification run was **push-triggered**. The `09:00 Europe/London` schedule is unchanged and active, but a schedule-triggered dispatch had not appeared at the audit check. A successful code-triggered pipeline is not evidence that the clock-based trigger has fired; that remains an explicit scheduling verification limit.
 
 Provider references: [Polymarket API](https://docs.polymarket.com/getting-started/api), [XOOMAR excerpt/data terms](https://xoomar.com/terms), [TradingView data FAQ](https://www.tradingview.com/widget-docs/faq/data/), [Trader Sentiments supported widget builder](https://tradersentiments.com/widget/forex-sentiment).
+
+### Provider visibility correction
+
+The compact percentage-only presentation obscured existing widget readings. TradingView technical ratings and Trader Sentiments XAUUSD positioning are now visible in the main list. XOOMAR shows its original score in the heading instead of empty percentage columns. Provider values remain in their authorised embeds. Collection and original history formats are unchanged.

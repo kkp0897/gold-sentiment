@@ -41,7 +41,10 @@
     const expanded=el('details','source-details'),summary=el('summary',null,'Details & original view');
     expanded.append(summary,horizon,metrics,explanation,comparison,score,availability,meta,timeNote,warnings,native,link);
     card.append(heading,bar,type,rowMeta,expanded);
-    if(source.overlap_note)expanded.insertBefore(el('p','notice overlap-note',source.overlap_note),native);
+    if(source.mode==='widget'){compactBull.hidden=true;compactBear.hidden=true;bar.hidden=true;heading.classList.add('native-heading');card.insertBefore(native,expanded);}
+    if(source.mode==='excerpt'){compactBear.hidden=true;bar.hidden=true;heading.classList.add('score-heading');}
+    if(source.mode!=='archived'){metrics.hidden=true;explanation.hidden=true;comparison.hidden=true;}
+    if(source.overlap_note)expanded.insertBefore(el('p','notice overlap-note',source.overlap_note),link);
     $('sources').append(card);
     const refs={card,status,horizon,fields,comparison,score,availability,meta,warnings,native,link,compactBull,compactBear,bar,segments,updated,type};cards.set(source.id,refs);
     if(source.id==='tradingview')addTradingView(native);
@@ -51,7 +54,7 @@
   }
   function disclosure(parent,label,open=false) {const d=el('details','provider-details');d.open=open;d.append(el('summary',null,label));parent.append(d);return d;}
   function addTradingView(parent) {
-    const d=disclosure(parent,'Provider technical ratings',true);
+    const d=parent;
     d.append(el('p','secondary','Initial interval: 1 day. The selected widget interval can change; source time and percentage history are not exposed to this dashboard.'));
     const container=el('div','tradingview-widget-container');container.style.height='425px';container.style.width='100%';
     const inner=el('div','tradingview-widget-container__widget');container.append(inner);
@@ -61,9 +64,9 @@
     d.append(el('p','secondary','Technical analysis provided by TradingView. If the widget is unavailable, use the original-source link below.'));
   }
   function addTraderSentiments(parent) {
-    const d=disclosure(parent,'Provider positioning percentages',true),frame=el('iframe','provider-frame');
+    const d=parent,frame=el('iframe','provider-frame');
     frame.src='https://tradersentiments.com/widget/sentiment/forex?theme=dark&layout=table&pairs=XAUUSD&search=true';
-    frame.title='Trader Sentiments XAUUSD positioning widget';frame.height='360';frame.width='100%';frame.loading='lazy';
+    frame.title='Trader Sentiments XAUUSD positioning widget';frame.height='360';frame.width='100%';frame.loading='eager';
     d.append(frame);
     const credit=el('p','secondary','Live Market Sentiment provided by '),link=el('a',null,'TraderSentiments');
     link.href='https://tradersentiments.com/sentiment/forex';link.target='_blank';link.rel='noopener noreferrer';credit.append(link);d.append(credit);
@@ -85,11 +88,12 @@
     r.status.dataset.tone=['unavailable','collection_failed','invalid_time'].includes(health.state)||errors?'error':['stale','ended'].includes(health.state)||flags.length?'warning':'';
     r.horizon.textContent=s.market?'Daily contract for '+s.market.date+' · closes '+uk(s.market.ends_at_utc)+' UK':s.horizon;
     for(const [key,node] of [['bullish',r.compactBull],['bearish',r.compactBear]]){const reading=s.percentages[key].value;node.textContent=M.finite(reading,0,100)?pct.format(reading)+'%':'—';node.dataset.available=String(M.finite(reading,0,100));node.setAttribute('aria-label',key+' '+(M.finite(reading,0,100)?pct.format(reading)+' percent':'percentage unavailable'));}
+    if(s.mode==='excerpt'){r.compactBull.textContent=M.finite(s.score.value)?(s.score.value>0?'+':'')+s.score.value.toFixed(3):'—';r.compactBull.dataset.available=String(M.finite(s.score.value));r.compactBull.classList.remove('bullish');r.compactBull.setAttribute('aria-label','Composite score '+r.compactBull.textContent+' on a scale from minus one to plus one');}
     const layout=M.barLayout(s.percentages);r.bar.dataset.available=String(layout.available);r.bar.title=layout.reason||'Source-reported percentage split, without rescaling.';
     r.bar.setAttribute('aria-label',layout.available?layout.segments.map(segment=>segment.key+' '+pct.format(segment.value)+' percent').join(', '):layout.reason);
     for(const [key,node] of Object.entries(r.segments)){const segment=layout.segments.find(segment=>segment.key===key);node.hidden=!layout.available||!segment;node.style.width=segment?segment.value+'%':'0%';}
     r.updated.textContent=M.stamp(s.source_updated_at_utc)?'Updated '+compactUK.format(new Date(s.source_updated_at_utc))+' UK':'Update time unavailable';
-    r.type.textContent=s.type_label+(M.finite(s.score.value)?' · Score '+(s.score.value>0?'+':'')+s.score.value.toFixed(3)+' (−1 to +1)':'');
+    r.type.textContent=s.type_label+(s.mode==='excerpt'?' · Scale −1 to +1':'');
     for(const [key,m] of Object.entries(s.percentages)) {
       const f=r.fields[key],known=M.finite(m.value,0,100);
       f.label.textContent=key[0].toUpperCase()+key.slice(1)+(m.source_label?' · '+m.source_label:'');
