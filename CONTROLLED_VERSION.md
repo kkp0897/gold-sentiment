@@ -29,3 +29,8 @@ Polymarket and XOOMAR use the existing automated collectors. Trader Sentiments, 
 The annotated Git tag and GitHub release `v1.0.0` identify this baseline. Release assets contain a source archive, the approved mobile screenshot and a SHA-256 manifest. Do not move or overwrite this tag; create a new version for subsequent approved changes.
 
 To recover the presentation later, restore the presentation files from `v1.0.0` in a new commit and deploy through the normal workflow. Preserve newer `data/history.jsonl`, `data/history.csv`, observations and status files; do not reset the main branch or overwrite current history with the release checkpoint. The archive is a historical checkpoint, not a live-data backup to restore wholesale.
+
+
+## Approved v1.1.0 amendment — 6 December 2026
+
+The user approved the two-row colour preview and requested implementation. TradingView now shows green/grey/red segments proportional to its actual Buy/Neutral/Sell indicator counts, explicitly labelled as counts rather than percentages. Its native rating is grey for Neutral, green for Buy and red for Sell. XOOMAR shows its native score and direction in the matching colour, with a white marker on a labelled −1 bearish / 0 neutral / +1 bullish scale. The marker maps the original score to the scale; it is not a probability conversion. No collector, snapshot timestamp or history format changes. The annotated `v1.0.0` baseline remains unchanged; `v1.1.0` records this approved visual amendment.

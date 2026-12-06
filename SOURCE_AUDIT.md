@@ -81,3 +81,8 @@ Five audited sources are displayed in a single compact list. Polymarket and XOOM
 Dukascopy is now represented by its audited gold-only row, not its multi-instrument widget. Trader Sentiments and Dukascopy overlap; no combined score is produced. Technical counts and composite scores retain native units, with no percentage conversion. Original widgets load only after opening Details. Original raw data and histories are unchanged by this presentation work.
 
 The shared model now includes verified_snapshot provenance, strictly validates positioning splits and technical counts, and flags aging snapshots. The public package explicitly includes the separate snapshot file. The existing two-source collectors and workflow are unchanged.
+
+
+## Approved native-unit colour treatment (v1.1.0)
+
+TradingView count segments use original counts divided by their total solely to allocate bar width, with count labels and no percentage outputs. An all-zero count set has no bar. XOOMAR's score marker uses (score + 1) / 2 to locate the reading on the explicitly labelled −1 to +1 axis; missing scores have no marker. Negative, zero and positive scores use bearish, neutral and bullish colours respectively. This presentation change does not change source values or collection.

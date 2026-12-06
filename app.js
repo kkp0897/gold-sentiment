@@ -130,13 +130,28 @@
         r.card.querySelector('.summary-heading').classList.add('score-heading');r.bar.hidden=true;
         const c=s.native_reading.counts;r.type.textContent='Technical indicators · 1 day';
         let counts=r.card.querySelector('.native-counts');if(!counts){counts=el('div','native-counts');r.card.insertBefore(counts,r.type);}counts.replaceChildren(el('span','bullish',c.buy+' Buy'),el('span','neutral',c.neutral+' Neutral'),el('span','bearish',c.sell+' Sell'));
+        let countBar=r.card.querySelector('.native-count-bar');if(!countBar){countBar=el('div','native-count-bar');countBar.setAttribute('role','img');r.card.insertBefore(countBar,r.type);}
+        const total=c.buy+c.neutral+c.sell;countBar.hidden=total===0;countBar.replaceChildren();
+        for(const [key,tone] of [['buy','bullish'],['neutral','neutral'],['sell','bearish']]){const segment=el('span',tone);segment.style.width=total?100*c[key]/total+'%':'0%';countBar.append(segment);}
+        countBar.setAttribute('aria-label',c.buy+' Buy, '+c.neutral+' Neutral, '+c.sell+' Sell technical indicators. Bar widths represent counts, not trader percentages.');
+        r.compactBull.dataset.nativeTone=/buy/i.test(s.native_reading.rating)?'bullish':/sell/i.test(s.native_reading.rating)?'bearish':'neutral';
+        r.type.textContent='Technical indicators · 1 day · counts, not percentages';
       }else{
         r.type.textContent='Trader positioning · '+s.percentages.bullish.source_label+' / '+s.percentages.bearish.source_label;
       }
       detail(r.meta,'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
       r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent='Verified manual snapshot; not an automated feed';});
     }
-    if(s.mode==='excerpt')r.type.textContent='Composite score · −1 to +1';
+    if(s.mode==='excerpt'){
+      r.type.textContent='Composite score · native −1 to +1 scale';
+      const v=s.score.value,known=M.finite(v,-1,1),tone=known?(v<0?'bearish':v>0?'bullish':'neutral'):'neutral';
+      r.compactBull.dataset.nativeTone=tone;
+      if(known)r.compactBull.textContent=(v>0?'+':'')+v.toFixed(3)+' · '+(v<0?'Bearish':v>0?'Bullish':'Neutral');
+      let figure=r.card.querySelector('.native-score-figure');
+      if(!figure){figure=el('div','native-score-figure');const scale=el('div','native-score-scale'),mid=el('span','score-midpoint'),marker=el('span','score-marker'),legend=el('div','score-legend');scale.setAttribute('role','img');scale.append(mid,marker);legend.append(el('span',null,'−1 Bearish'),el('span',null,'0 Neutral'),el('span',null,'+1 Bullish'));figure.append(scale,legend);r.card.insertBefore(figure,r.type);}
+      figure.hidden=!known;
+      if(known){figure.querySelector('.score-marker').style.left=((v+1)/2*100)+'%';figure.querySelector('.native-score-scale').setAttribute('aria-label','Composite score '+v+' on a scale from minus one bearish to zero neutral to plus one bullish. This is not a probability.');}
+    }
     if(s.id==='polymarket'){r.type.textContent='Prediction market · Up / Down';renderMarketDetails(s,r);}
 
   }
