@@ -70,3 +70,7 @@ The compact percentage-only presentation obscured existing widget readings. Trad
 ### Compact layout correction
 
 Oversized third-party widgets are kept inside expandable source details, reached directly by a clearly labelled row button. No blank widget panels appear in the compact list. Original widget readings remain accessible without implying a missing feed equals zero. A shared numerical percentage row remains limited to the connected Polymarket feed; the existing widget providers do not expose values to the dashboard model. XOOMAR retains its actual score.
+
+### Restore original readings
+TradingView and Trader Sentiments original gold-only widgets are visible directly on the page again, as requested. XOOMAR retains its original score and Polymarket its collected split. Original history and collector files are unchanged. Dukascopy remains limited by its supported multi-instrument widget.
+

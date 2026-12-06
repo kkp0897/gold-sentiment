@@ -41,7 +41,7 @@
     const expanded=el('details','source-details'),summary=el('summary',null,'Details & original view');
     expanded.append(summary,horizon,metrics,explanation,comparison,score,availability,meta,timeNote,warnings,native,link);
     card.append(heading,bar,type,rowMeta,expanded);
-    if(source.mode==='widget'){compactBull.hidden=true;compactBear.hidden=true;bar.hidden=true;heading.classList.add('native-heading');const access=el('button','provider-access',source.id==='tradersentiments'?'View Buy / Sell':'View technical rating');access.type='button';access.addEventListener('click',()=>{expanded.open=!expanded.open;access.setAttribute('aria-expanded',String(expanded.open));});access.setAttribute('aria-expanded','false');heading.append(access);}
+    if(source.mode==='widget'){compactBull.hidden=true;compactBear.hidden=true;bar.hidden=true;heading.classList.add('native-heading');card.insertBefore(native,expanded);}
     if(source.mode==='excerpt'){compactBear.hidden=true;bar.hidden=true;heading.classList.add('score-heading');}
     if(source.mode!=='archived'){metrics.hidden=true;explanation.hidden=true;comparison.hidden=true;}
     if(source.overlap_note)expanded.insertBefore(el('p','notice overlap-note',source.overlap_note),link);
