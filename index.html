@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#1c1c1c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gold Sentiment">
-  <meta name="description" content="Four gold-only sources with clear sentiment types, honest data availability, UK timestamps and preserved observation history.">
+  <meta name="description" content="Five audited gold-only sources with clear sentiment types, honest data availability, UK timestamps and preserved observation history.">
   <title>Gold Sentiment | XAU/USD</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=readings-restored-3">
-  <script src="./source-model.js?v=readings-restored-3" defer></script>
-  <script src="./app.js?v=readings-restored-3" defer></script>
+  <link rel="stylesheet" href="./style.css?v=consistent-5">
+  <script src="./source-model.js?v=consistent-5" defer></script>
+  <script src="./app.js?v=consistent-5" defer></script>
 </head>
 <body>
   <main class="dashboard-panel">
     <header class="page-header">
-      <h1>Gold sentiment — XAUUSD</h1>
+      <h1>Gold sentiment <span>— XAUUSD</span></h1><p class="dashboard-caption">Automated readings &amp; verified snapshots</p>
       <div class="list-heading" aria-hidden="true"><span>Source</span><span class="bullish">Bullish</span><span class="bearish">Bearish</span></div>
     </header>
     <p id="page-error" class="notice" role="status" hidden></p>
@@ -30,11 +30,11 @@
       <p class="secondary"><a href="./data/history.jsonl" download>Download original JSONL records</a></p>
     </section></details>
     <footer>
-      <p>Saved readings and provider views. “—” means unavailable, never zero. No combined score.</p>
+      <p>Snapshot rows are fixed audit observations, not live feeds. Types measure different things; no combined score.</p>
       <div class="refresh-row"><span class="secondary">Collection target: <strong>9am UK</strong> · GMT/BST</span><button id="refresh" type="button">Refresh saved data</button></div>
       <p id="refresh-status" class="secondary" aria-live="polite">Checking saved files…</p>
       <details class="about-readings"><summary>About these readings</summary>
-      <p>Probabilities, positioning and technical ratings measure different things. No survey source is connected. Polymarket and the attributed XOOMAR excerpt are collected on GitHub; jobs may be delayed. Provider widgets load separately and retain their own designs and controls.</p>
+      <p>Probabilities, positioning and technical ratings measure different things. No survey source is connected. Polymarket and the attributed XOOMAR excerpt are collected on GitHub; jobs may be delayed. Trader Sentiments, Dukascopy and TradingView use manually verified audit snapshots with observation times, not source update times. Original provider views remain in Details where supported. Snapshots do not update with scheduled collection.</p>
       <p>Refresh checks saved files; it does not trigger collection. Percentage-point changes in Details compare earlier observations of the same source and daily contract only. Unfilled bar space is unreported, not an invented neutral percentage.</p>
       <p>All displayed instruments are gold/XAUUSD. Broker aggregates can overlap. Personal research only.</p></details>
     </footer>

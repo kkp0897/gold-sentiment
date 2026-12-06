@@ -38,17 +38,16 @@
     const warnings=el('div','notice');warnings.hidden=true;warnings.setAttribute('role','status');
     const native=el('div','original-view');
     const link=el('a','source-link',source.id==='xoomar'?'Data: XOOMAR':source.name+' original source');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
-    const expanded=el('details','source-details'),summary=el('summary',null,'Details & original view');
+    const expanded=el('details','source-details'),summary=el('summary',null,'Details');
     expanded.append(summary,horizon,metrics,explanation,comparison,score,availability,meta,timeNote,warnings,native,link);
     card.append(heading,bar,type,rowMeta,expanded);
-    if(source.mode==='widget'){compactBull.hidden=true;compactBear.hidden=true;bar.hidden=true;heading.classList.add('native-heading');card.insertBefore(native,expanded);}
+    if(source.mode==='widget'){compactBull.hidden=true;compactBear.hidden=true;bar.hidden=true;heading.classList.add('native-heading');}
     if(source.mode==='excerpt'){compactBear.hidden=true;bar.hidden=true;heading.classList.add('score-heading');}
     if(source.mode!=='archived'){metrics.hidden=true;explanation.hidden=true;comparison.hidden=true;}
     if(source.overlap_note)expanded.insertBefore(el('p','notice overlap-note',source.overlap_note),link);
     $('sources').append(card);
     const refs={card,status,horizon,fields,comparison,score,availability,meta,warnings,native,link,compactBull,compactBear,bar,segments,updated,type};cards.set(source.id,refs);
-    if(source.id==='tradingview')addTradingView(native);
-    if(source.id==='tradersentiments')addTraderSentiments(native);
+    let providerLoaded=false;expanded.addEventListener('toggle',()=>{if(!expanded.open||providerLoaded)return;providerLoaded=true;if(source.id==='tradingview')addTradingView(native);if(source.id==='tradersentiments')addTraderSentiments(native);});
     if(source.id==='xoomar')addExcerpt(native,refs);
     return refs;
   }
@@ -119,7 +118,27 @@
     r.warnings.hidden=!flags.length;r.warnings.replaceChildren();
     if(flags.length){r.warnings.append(el('strong',null,'Data quality'));const list=el('ul');for(const text of new Set(flags))list.append(el('li',null,text));r.warnings.append(list);}
     r.link.href=s.url;
-    if(s.id==='polymarket')renderMarketDetails(s,r);
+    if(s.mode==='verified_snapshot'){
+      const expired=['stale','invalid_time'].includes(health.state);
+      r.status.textContent=errors?'Refresh unverified':expired?labels[health.state]+' snapshot':'Audit snapshot';r.status.dataset.tone='warning';
+      r.updated.textContent='Observed '+compactUK.format(new Date(s.collected_at_utc))+' UK';
+      r.horizon.textContent=s.horizon;r.availability.textContent=s.availability.detail;
+      r.card.querySelector('.summary-heading').classList.remove('native-heading');
+      r.compactBull.hidden=false;r.compactBear.hidden=false;r.bar.hidden=false;
+      if(s.native_reading){
+        r.compactBull.textContent=s.native_reading.rating;r.compactBull.classList.remove('bullish');r.compactBull.setAttribute('aria-label','Daily technical rating '+s.native_reading.rating);r.compactBear.hidden=true;
+        r.card.querySelector('.summary-heading').classList.add('score-heading');r.bar.hidden=true;
+        const c=s.native_reading.counts;r.type.textContent='Technical indicators · 1 day';
+        let counts=r.card.querySelector('.native-counts');if(!counts){counts=el('div','native-counts');r.card.insertBefore(counts,r.type);}counts.replaceChildren(el('span','bullish',c.buy+' Buy'),el('span','neutral',c.neutral+' Neutral'),el('span','bearish',c.sell+' Sell'));
+      }else{
+        r.type.textContent='Trader positioning · '+s.percentages.bullish.source_label+' / '+s.percentages.bearish.source_label;
+      }
+      detail(r.meta,'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
+      r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent='Verified manual snapshot; not an automated feed';});
+    }
+    if(s.mode==='excerpt')r.type.textContent='Composite score · −1 to +1';
+    if(s.id==='polymarket'){r.type.textContent='Prediction market · Up / Down';renderMarketDetails(s,r);}
+
   }
   function renderMarketDetails(s,r) {
     if(!s.original.record)return;
@@ -150,8 +169,9 @@
   async function get(path,text=false) {const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return text?r.text():r.json();}
   async function load() {
     if(loading)return;loading=true;$('refresh').disabled=true;$('refresh-status').textContent='Checking saved files…';
-    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json')]);
-    const [latest,status,history,excerpt,extras]=result;
+    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json'),get('./data/verified-snapshots.json')]);
+    const [latest,status,history,excerpt,extras,snapshots]=result;
+    if(snapshots.status==='fulfilled'&&snapshots.value.schema_version===1&&Array.isArray(snapshots.value.observations)){for(const d of snapshots.value.observations){try{sources.set(d.id,M.snapshot(d));refreshErrors.delete(d.id);}catch(e){if(sources.has(d.id))refreshErrors.set(d.id,e.message);}}}else{for(const id of ['tradersentiments','dukascopy','tradingview'])refreshErrors.set(id,'Snapshot file could not be verified.');}
     function checkedStatus(result){try{return result.status==='fulfilled'?M.validateStatus(result.value):null;}catch{return null;}}
     const polyStatus=checkedStatus(status),extraStatus=checkedStatus(extras);
     if(history.status==='fulfilled'){try{const parsed=M.records(history.value);rows=parsed.rows;historyInvalid=parsed.invalid;historyError=null;}catch{historyError='History refresh failed; the prior loaded records remain visible.';}}
@@ -174,7 +194,7 @@
     lastChecked=Date.now();loading=false;$('refresh').disabled=false;$('refresh-status').textContent='Saved files checked '+UK.format(new Date(lastChecked))+' UK. This is not a source update time.';
     render();renderHistory();
   }
-  M.CATALOG.forEach(d=>createCard(sources.get(d.id)));render();
+  ['polymarket','tradersentiments','dukascopy','tradingview','xoomar'].forEach(id=>createCard(sources.get(id)));render();
   $('refresh').addEventListener('click',load);
   setInterval(render,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(Date.now()-lastChecked>60000)load();}});

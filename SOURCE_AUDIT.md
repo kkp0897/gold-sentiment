@@ -74,3 +74,10 @@ Oversized third-party widgets are kept inside expandable source details, reached
 ### Restore original readings
 TradingView and Trader Sentiments original gold-only widgets are visible directly on the page again, as requested. XOOMAR retains its original score and Polymarket its collected split. Original history and collector files are unchanged. Dukascopy remains limited by its supported multi-instrument widget.
 
+## Current consistent dashboard — supersedes earlier presentation descriptions
+
+Five audited sources are displayed in a single compact list. Polymarket and XOOMAR keep their existing automated data paths. Trader Sentiments (61 Buy / 39 Sell), Dukascopy (71.89 Long / 28.11 Short) and TradingView (Neutral; 8 Buy / 10 Neutral / 8 Sell) are small manually verified research snapshots from the read-only audit on 6 December 2026, with exact observation timestamps and original provider URLs in a separate `data/verified-snapshots.json`. They are explicitly labelled Audit snapshot, never live, and are not refreshed by collection or page loads. Observation time is not a source update time; the latter remains null. These are real observations, not fixtures or substituted simulated values.
+
+Dukascopy is now represented by its audited gold-only row, not its multi-instrument widget. Trader Sentiments and Dukascopy overlap; no combined score is produced. Technical counts and composite scores retain native units, with no percentage conversion. Original widgets load only after opening Details. Original raw data and histories are unchanged by this presentation work.
+
+The shared model now includes verified_snapshot provenance, strictly validates positioning splits and technical counts, and flags aging snapshots. The public package explicitly includes the separate snapshot file. The existing two-source collectors and workflow are unchanged.

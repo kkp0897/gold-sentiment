@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "notice": "Manually verified provider displays from the data audit. Not live feeds; never automatically re-timestamp these observations.",
+  "observations": [
+    {"id":"tradersentiments","instrument":"XAU/USD","observed_at_utc":"2026-12-06T10:53:15.480Z","source_updated_at_utc":null,"source_url":"https://tradersentiments.com/widget/sentiment/forex?theme=dark&layout=table&pairs=XAUUSD&search=true","method":"Visual verification of official gold-only provider widget","bullish":61,"bearish":39,"bullish_label":"Buy","bearish_label":"Sell"},
+    {"id":"dukascopy","instrument":"XAU/USD","observed_at_utc":"2026-12-06T10:55:03.067Z","source_updated_at_utc":null,"source_url":"https://www.dukascopy.com/swiss/english/marketwatch/sentiment/","method":"Visual verification of XAU/USD row in official SWFX current instruments widget","bullish":71.89,"bearish":28.11,"bullish_label":"Long","bearish_label":"Short","net_pp":43.78},
+    {"id":"tradingview","instrument":"XAU/USD","observed_at_utc":"2026-12-06T10:55:55.659Z","source_updated_at_utc":null,"source_url":"https://www.tradingview.com/symbols/XAUUSD/technicals/?exchange=OANDA","method":"Visual verification of official OANDA:XAUUSD technical analysis widget, 1 day interval","rating":"Neutral","counts":{"buy":8,"neutral":10,"sell":8},"interval":"1D"}
+  ]
+}

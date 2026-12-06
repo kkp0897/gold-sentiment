@@ -8,9 +8,9 @@ const root=path.resolve(__dirname,'..');
 const schema=JSON.parse(fs.readFileSync(path.join(root,'source-schema.json'),'utf8'));
 function record(changes={}) {return {schema_version:2,source:'Polymarket',series_id:'11307',series_slug:'gold-daily-up-or-down',event_id:'event-1',market_id:'market-1',observation_id:'obs-2',market_date:'2026-12-07',market_slug:'xauusd-up-or-down-on-december-7-2026',market_url:'https://polymarket.com/event/xauusd-up-or-down-on-december-7-2026',retrieved_at_utc:'2026-12-05T16:00:00Z',ends_at_utc:'2026-12-07T22:00:00Z',source_updated_at_utc:'2026-12-05T15:59:00Z',up:.44,down:.56,volume_usd:null,liquidity_usd:null,flags:[],...changes};}
 function excerpt(changes={}){return {score:-.2,source_updated_at_utc:'2026-12-05T15:59:00Z',collected_at_utc:'2026-12-05T16:00:00Z',attribution_valid:true,...changes};}
-test('exactly the four implemented sources share all required schema fields',()=>{
-  assert.deepEqual(M.CATALOG.map(s=>s.id),['polymarket','xoomar','tradingview','tradersentiments']);
-  const sources=[M.polymarket(record()),M.xoomar(excerpt()),M.create('tradingview'),M.create('tradersentiments')];
+test('the five audited sources share all required schema fields',()=>{
+  assert.deepEqual(M.CATALOG.map(s=>s.id),['polymarket','dukascopy','xoomar','tradingview','tradersentiments']);
+  const sources=[M.polymarket(record()),M.xoomar(excerpt()),M.create('tradingview'),M.create('tradersentiments'),M.create('dukascopy')];
   for(const s of sources){M.validate(s);for(const field of schema.required)assert.ok(Object.hasOwn(s,field),s.id+' '+field);for(const metric of Object.values(s.percentages))for(const field of schema.$defs.percentage.required)assert.ok(Object.hasOwn(metric,field),s.id+' metric '+field);}
   assert.ok(M.TYPES.includes('survey'));assert.ok(!sources.some(s=>s.type==='survey'));
 });
@@ -63,7 +63,7 @@ test('original history parser deduplicates display without rewriting original li
   const d=record(),text=JSON.stringify(d)+'\n'+JSON.stringify(d)+'\n{"invalid":true}\n';const result=M.records(text);assert.equal(result.rows.length,1);assert.equal(result.invalid,1);assert.ok(text.includes('{"invalid":true}'));
 });
 test('common model rejects a fabricated zero-change when its percentage is unavailable',()=>{const s=M.create('tradingview');s.percentages.neutral.change_pp=0;assert.throws(()=>M.validate(s));});
-test('unknown sources cannot silently join the audited inventory',()=>{assert.throws(()=>M.create('dukascopy'));assert.throws(()=>M.create('survey'));assert.deepEqual(schema.properties.id.enum,M.CATALOG.map(s=>s.id));});
+test('unknown sources cannot silently join the audited inventory',()=>{assert.throws(()=>M.create('kalshi'));assert.throws(()=>M.create('survey'));assert.deepEqual(schema.properties.id.enum,M.CATALOG.map(s=>s.id));});
 test('invalid calendar dates and corrupt order books cannot enter the common model',()=>{
   assert.throws(()=>M.polymarket(record({market_date:'2026-02-30'})));
   assert.throws(()=>M.polymarket(record({orderbooks:{Up:{best_bid:.6,best_ask:.4}}})));
@@ -75,3 +75,9 @@ test('compact bar preserves reported widths and does not invent a residual neutr
 test('missing percentages do not produce a synthetic half-and-half bar',()=>{for(const id of ['xoomar','tradingview','tradersentiments']){const bar=M.barLayout(M.create(id).percentages);assert.equal(bar.available,false);assert.deepEqual(bar.segments,[]);}});
 test('over-100 totals are shown unchanged without a misleading normalized bar',()=>{const s=M.create('polymarket');s.percentages.bullish.value=51;s.percentages.bearish.value=51;assert.equal(M.barLayout(s.percentages).available,false);assert.equal(s.percentages.bullish.value,51);assert.equal(s.percentages.bearish.value,51);});
 test('a genuine zero retains its place in a valid compact split',()=>{const s=M.polymarket(record({up:0,down:1})),bar=M.barLayout(s.percentages);assert.equal(bar.available,true);assert.equal(bar.segments[0].value,0);assert.equal(bar.segments[1].value,100);});
+
+const snapshots=JSON.parse(fs.readFileSync(path.join(root,'data/verified-snapshots.json'),'utf8')).observations;
+test('verified snapshots preserve exact values, original times and missing changes',()=>{for(const d of snapshots){const before=JSON.stringify(d),s=M.snapshot(d);assert.equal(s.collected_at_utc,d.observed_at_utc);assert.equal(s.source_updated_at_utc,null);assert.equal(s.mode,'verified_snapshot');assert.equal(JSON.stringify(d),before);for(const m of Object.values(s.percentages))assert.equal(m.change_pp,null);if(d.id!=='tradingview')assert.equal(s.percentages.bullish.value,d.bullish);}});
+test('technical counts are retained as counts and never converted into percentages',()=>{const s=M.snapshot(snapshots.find(d=>d.id==='tradingview'));assert.deepEqual(s.native_reading.counts,{buy:8,neutral:10,sell:8});for(const m of Object.values(s.percentages))assert.equal(m.value,null);});
+test('invalid positioning values and synthetic source times are rejected',()=>{const d=snapshots.find(d=>d.id==='dukascopy');for(const change of [{bullish:null},{bullish:'71.89'},{bearish:10},{source_updated_at_utc:d.observed_at_utc},{observed_at_utc:'today'}])assert.throws(()=>M.snapshot({...d,...change}));});
+test('audit snapshots age from observation time without changing the stored timestamp',()=>{const s=M.snapshot(snapshots[0]),time=s.collected_at_utc;assert.equal(M.health(s,Date.parse(time)+31*3600000).state,'stale');assert.equal(s.collected_at_utc,time);});

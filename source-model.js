@@ -8,6 +8,7 @@
   const TYPES = ['prediction_probability','trader_positioning','survey','technical_rating','composite_indicator'];
   const CATALOG = [
     {id:'polymarket',name:'Polymarket',type:'prediction_probability',type_label:'Prediction probability',mode:'archived',horizon:'Daily close-to-close contract',url:'https://polymarket.com/finance/daily/gold',original_path:'./data/latest.json',percentage_note:'Up and Down contract prices × 100. Neutral is not an outcome; it is not inferred from the other prices.',history_note:'Timestamped original observations are available.',time_note:'Source updated is market metadata updatedAt, not a guaranteed price/trade time.'},
+    {id:'dukascopy',name:'Dukascopy',type:'trader_positioning',type_label:'Trader positioning',mode:'widget',horizon:'Current SWFX open positioning at observation time',url:'https://www.dukascopy.com/swiss/english/marketwatch/sentiment/',original_path:null,percentage_note:'Original Long/Short percentages from the audited XAU/USD row.',history_note:'One manually verified audit snapshot; no automated positioning history.',time_note:'Source update time is not verified. Observation time is not the underlying update time.',overlap_note:'Dukascopy may overlap with the Trader Sentiments aggregate; do not combine them as independent samples.'},
     {id:'xoomar',name:'XOOMAR',type:'composite_indicator',type_label:'Composite indicator',mode:'excerpt',horizon:'Mixed news and positioning input horizons',url:'https://xoomar.com/markets/sentiment/gold',original_path:'./data/xoomar.html',percentage_note:'This source supplies a score from −1 to +1, not bullish/bearish/neutral percentages.',history_note:'Latest attributed excerpt only; no numeric score history is collected.',time_note:'Component ages differ. A recomputed composite does not refresh weekly COT data.'},
     {id:'tradingview',name:'TradingView',type:'technical_rating',type_label:'Technical rating',mode:'widget',horizon:'1 day by default; the widget can select another interval',url:'https://www.tradingview.com/symbols/XAUUSD/technicals/?exchange=OANDA',original_path:null,percentage_note:'Buy/Sell/Neutral technical ratings are available inside the provider widget. No authorised numeric feed is connected; indicator counts are not converted into percentages.',history_note:'Provider view only; no archived ratings or comparison baseline.',time_note:'Source update time is not exposed to this dashboard. Page load time is not a data timestamp.'},
     {id:'tradersentiments',name:'Trader Sentiments',type:'trader_positioning',type_label:'Trader positioning',mode:'widget',horizon:'Current aggregate snapshot; no defined forecast period',url:'https://tradersentiments.com/sentiment/commodities/xau-usd',original_path:null,percentage_note:'Buy/Sell positioning percentages are visible in the provider widget. They are not copied into a numeric feed; neutral positioning is not supplied.',history_note:'Provider view only; no archived positioning or comparison baseline.',time_note:'Underlying broker observation times are not independently available.',overlap_note:'Includes broker feeds such as Dukascopy and Myfxbook. Its component feeds are not additional independent samples.'}
@@ -71,6 +72,20 @@
     if(status){validateStatus(status);s.last_attempt_at_utc=status.attempted_at_utc;if(!status.ok&&Date.parse(status.attempted_at_utc)>=Date.parse(s.collected_at_utc)){s.availability={state:'collection_failed',detail:'Latest collection failed; the prior attributed excerpt is retained.'};s.quality.push(status.error||'Collection failed.');}}
     return validate(s);
   }
+  function snapshot(d) {
+    if(!d||!['tradersentiments','dukascopy','tradingview'].includes(d.id)||d.instrument!=='XAU/USD'||!stamp(d.observed_at_utc)||d.source_updated_at_utc!==null||typeof d.source_url!=='string'||!d.source_url.startsWith('https://'))throw Error('Invalid verified snapshot.');
+    const s=create(d.id);s.mode='verified_snapshot';s.collected_at_utc=d.observed_at_utc;s.original={path:'./data/verified-snapshots.json',observation_id:d.id+':'+d.observed_at_utc,record:d};
+    s.availability={state:'saved',detail:'Manually verified audit snapshot. Not a live feed; source update time and automatic refresh are unavailable.'};s.history_note='Manually verified observation only; no automated history or change baseline.';
+    if(d.id==='tradingview'){
+      if(d.interval!=='1D'||!['Buy','Sell','Neutral','Strong buy','Strong sell'].includes(d.rating)||!d.counts||!['buy','sell','neutral'].every(k=>Number.isInteger(d.counts[k])&&d.counts[k]>=0&&d.counts[k]<=100))throw Error('Invalid technical counts.');
+      s.native_reading={rating:d.rating,counts:{...d.counts},interval:d.interval};
+    }else{
+      if(!finite(d.bullish,0,100)||!finite(d.bearish,0,100)||Math.abs(d.bullish+d.bearish-100)>.02)throw Error('Invalid positioning split.');
+      for(const [key,label] of [['bullish',d.bullish_label],['bearish',d.bearish_label]])s.percentages[key]={...metric(null),value:d[key],source_label:label,change_reason:'No previous verified snapshot.'};
+      s.percentages.neutral.reason='Not supplied by the provider.';
+    }
+    return validate(s);
+  }
   function unavailable(id,error) {const s=create(id);s.availability.detail=error||s.availability.detail;return s;}
   function barLayout(percentages) {
     const segments=['bullish','bearish','neutral'].map(key=>({key,value:percentages[key]?.value??null}));
@@ -94,8 +109,8 @@
     else if(observedTimes.some(t=>now-Date.parse(t)>30*3600000)){if(state!=='collection_failed')state='stale';flags.push('Source or collection timestamp is more than 30 hours old.');}
     if(source.market&&now>=Date.parse(source.market.ends_at_utc)){if(!['collection_failed','invalid_time'].includes(state))state='ended';flags.push('This daily contract has ended. Its saved prices are retained.');}
     const d=source.original.record;
-    if(d){for(const name of ['Up','Down']){const b=d.orderbooks?.[name];if(!b||!stamp(b.timestamp_utc))flags.push(name+' order-book timestamp is unavailable.');else if(now-Date.parse(b.timestamp_utc)>3600000)flags.push(name+' order book is over one hour old.');}}
+    if(d&&source.id==='polymarket'){for(const name of ['Up','Down']){const b=d.orderbooks?.[name];if(!b||!stamp(b.timestamp_utc))flags.push(name+' order-book timestamp is unavailable.');else if(now-Date.parse(b.timestamp_utc)>3600000)flags.push(name+' order book is over one hour old.');}}
     return {state,flags:[...new Set(flags)]};
   }
-  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,barLayout,validate,health};
+  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,snapshot,barLayout,validate,health};
 });
