@@ -12,20 +12,20 @@
   "market_slug": "xauusd-up-or-down-on-december-7-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-7-2026",
   "ends_at_utc": "2026-12-07T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-06T09:47:29.111122Z",
-  "retrieved_at_utc": "2026-12-06T09:47:29.638128Z",
-  "source_updated_at_utc": "2026-12-06T09:42:17.028560Z",
+  "observation_started_at_utc": "2026-12-06T10:40:37.568806Z",
+  "retrieved_at_utc": "2026-12-06T10:40:38.098837Z",
+  "source_updated_at_utc": "2026-12-06T10:40:18.388309Z",
   "up": 0.46,
   "down": 0.54,
   "volume_usd": 73.107147,
-  "liquidity_usd": 140.0789,
+  "liquidity_usd": 140.6191,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239360",
-      "timestamp_utc": "2026-12-06T09:40:32.711000Z",
-      "hash": "119842677e3f81a5771f7acaa5bc5b5f1391956a",
+      "timestamp_utc": "2026-12-06T10:40:35.281000Z",
+      "hash": "38d96ed58eb5dfffc310a293e41688dcaccb0939",
       "best_bid": 0.42,
       "best_ask": 0.5,
       "spread": 0.08,
@@ -33,8 +33,8 @@
     },
     "Down": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239361",
-      "timestamp_utc": "2026-12-06T09:40:32.711000Z",
-      "hash": "e8f66d59e5411f99efabd6bde90e452d5a461b81",
+      "timestamp_utc": "2026-12-06T10:40:35.281000Z",
+      "hash": "86615ebfa22b08c0c38c4e92285d35ce6e4611ae",
       "best_bid": 0.5,
       "best_ask": 0.58,
       "spread": 0.08,
@@ -50,6 +50,6 @@
   "scheduled_for_utc": null,
   "schedule_basis": null,
   "delay_seconds": null,
-  "collection_key": "github-run:47634969153",
-  "observation_id": "925b70ee84df18673b664396f7c9b2c66528f3da8cc62760e9d6133978a24499"
+  "collection_key": "github-run:47639704284",
+  "observation_id": "ec90aae388085322e4237e1cc7f43a3e16c531f4d43223f8e02804b105f12c26"
 }
