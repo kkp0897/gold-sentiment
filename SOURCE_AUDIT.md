@@ -66,3 +66,7 @@ Provider references: [Polymarket API](https://docs.polymarket.com/getting-starte
 ### Provider visibility correction
 
 The compact percentage-only presentation obscured existing widget readings. TradingView technical ratings and Trader Sentiments XAUUSD positioning are now visible in the main list. XOOMAR shows its original score in the heading instead of empty percentage columns. Provider values remain in their authorised embeds. Collection and original history formats are unchanged.
+
+### Compact layout correction
+
+Oversized third-party widgets are kept inside expandable source details, reached directly by a clearly labelled row button. No blank widget panels appear in the compact list. Original widget readings remain accessible without implying a missing feed equals zero. A shared numerical percentage row remains limited to the connected Polymarket feed; the existing widget providers do not expose values to the dashboard model. XOOMAR retains its actual score.
