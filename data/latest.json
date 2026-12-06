@@ -12,44 +12,45 @@
   "market_slug": "xauusd-up-or-down-on-december-7-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-7-2026",
   "ends_at_utc": "2026-12-07T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-06T09:36:06.434302Z",
-  "retrieved_at_utc": "2026-12-06T09:36:06.922346Z",
-  "source_updated_at_utc": "2026-12-06T09:28:17.407035Z",
-  "up": 0.465,
-  "down": 0.535,
+  "observation_started_at_utc": "2026-12-06T09:46:37.360347Z",
+  "retrieved_at_utc": "2026-12-06T09:46:37.891806Z",
+  "source_updated_at_utc": "2026-12-06T09:42:17.028560Z",
+  "up": 0.46,
+  "down": 0.54,
   "volume_usd": 73.107147,
-  "liquidity_usd": 133.0459,
+  "liquidity_usd": 140.0789,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239360",
-      "timestamp_utc": "2026-12-06T09:27:32.615000Z",
-      "hash": "a9cc35b61cdbb14547a2ee9da7ebd9059680a0d7",
+      "timestamp_utc": "2026-12-06T09:40:32.711000Z",
+      "hash": "119842677e3f81a5771f7acaa5bc5b5f1391956a",
       "best_bid": 0.42,
-      "best_ask": 0.51,
-      "spread": 0.09,
+      "best_ask": 0.5,
+      "spread": 0.08,
       "last_trade_price": 0.52
     },
     "Down": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239361",
-      "timestamp_utc": "2026-12-06T09:27:32.615000Z",
-      "hash": "23fbf068b49a778ad50134416b78d52a6c592ae6",
-      "best_bid": 0.49,
+      "timestamp_utc": "2026-12-06T09:40:32.711000Z",
+      "hash": "e8f66d59e5411f99efabd6bde90e452d5a461b81",
+      "best_bid": 0.5,
       "best_ask": 0.58,
-      "spread": 0.09,
+      "spread": 0.08,
       "last_trade_price": 0.52
     }
   },
   "flags": [
     "Trading volume is low (under $1,000).",
     "Liquidity is low (under $1,000).",
-    "Market metadata reports ready=false."
+    "Market metadata reports ready=false.",
+    "9am target inferred from workflow creation time; observation uses actual fetch time."
   ],
-  "trigger": "push",
-  "scheduled_for_utc": null,
-  "schedule_basis": null,
-  "delay_seconds": null,
-  "collection_key": "github-run:47633973496",
-  "observation_id": "d5bef6524eeeffc16425a99629603ccc9497ad4c9d3ff19e665159d5ab3326d8"
+  "trigger": "schedule",
+  "scheduled_for_utc": "2026-12-06T09:00:00.000000Z",
+  "schedule_basis": "inferred_from_run_created_at",
+  "delay_seconds": 2797,
+  "collection_key": "github-run:47634896112",
+  "observation_id": "befa5564840610bd07a0bc6dcc698072048bd3a781721620659fbc9794119b40"
 }
