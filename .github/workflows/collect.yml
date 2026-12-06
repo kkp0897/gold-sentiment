@@ -34,6 +34,8 @@ jobs:
           python-version: '3.12'
       - name: Verify collector behavior
         run: python -m unittest discover -s tests -v
+      - name: Verify common source adapters and safe percentage comparisons
+        run: node --test tests/source-model.test.js
       - name: Read original workflow creation time
         env:
           GH_TOKEN: ${{ github.token }}

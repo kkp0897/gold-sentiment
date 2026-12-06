@@ -4,6 +4,12 @@ Personal XAU/USD research dashboard, collecting genuine Polymarket daily Up/Down
 
 **Published dashboard:** https://kkp0897.github.io/gold-sentiment/
 
+## Standardized existing sources
+
+The four existing views now share one source model, [documented JSON schema](source-schema.json) and card renderer. The [source audit](SOURCE_AUDIT.md) inventories each source, available metrics, missing data, history and remaining limitations. All summary times use Europe/London. Available percentages have individual bars; missing percentages and changes remain null and display `—`, never a manufactured zero. Polymarket changes compare the same daily contract only. XOOMAR retains its original composite score, and provider-only readings stay inside their supported widgets. No new sources or combined score are added by this standardization.
+
+The original source files and historical observations remain authoritative and are not migrated or rewritten by the display adapters. `source-model.js` constructs the common objects in browser memory from those inputs. The old `extras.js` is retained in Git history/workspace for reference but is not loaded or packaged.
+
 ## Free source additions
 
 The dashboard now presents four separate gold-only source views:
@@ -43,6 +49,7 @@ Python 3.12+ uses the standard library. On Windows install the free `tzdata` pac
 
 ```text
 python -m unittest discover -s tests -v
+node --test tests/source-model.test.js
 python collector.py
 python collect_extras.py
 python build_site.py

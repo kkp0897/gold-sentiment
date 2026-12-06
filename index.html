@@ -5,90 +5,40 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101622">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gold Sentiment">
-  <meta name="description" content="Saved Polymarket XAU/USD daily Up/Down observations, with collection times, market quality and observation history.">
+  <meta name="description" content="Four gold-only sources with clear sentiment types, honest data availability, UK timestamps and preserved observation history.">
   <title>Gold Sentiment | XAU/USD</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
-  <script src="./extras.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=standard-1">
+  <script src="./source-model.js?v=standard-1" defer></script>
+  <script src="./app.js?v=standard-1" defer></script>
 </head>
 <body>
   <main>
     <header class="page-header">
       <div class="eyebrow">XAU/USD · Personal research</div>
       <h1>Gold Sentiment</h1>
-      <p class="intro">Daily market expectations, with the evidence behind each reading.</p>
-      <div class="schedule"><span class="schedule-label">Daily collection target</span><strong>9:00am UK</strong><span class="secondary">GMT / BST · runs may be delayed</span></div>
+      <p class="intro">Four sources. One clear layout. Each reading keeps its original meaning.</p>
+      <div class="schedule"><span>Collection target</span><strong>9:00am UK</strong><span class="secondary">GMT / BST · saved sources only · runs may be delayed</span></div>
+      <p class="secondary">Probabilities, positioning and technical ratings measure different things. No survey source is connected and no combined sentiment score is calculated.</p>
+      <div class="refresh-row"><button id="refresh" type="button">Refresh saved data</button><p id="refresh-status" class="secondary" aria-live="polite">Checking saved files…</p></div>
     </header>
-    <section class="card market-card" aria-labelledby="source-title">
-      <div class="section-heading"><h2 id="source-title">Polymarket</h2><span id="status" class="pill" role="status">Loading</span></div>
-      <p class="category">Market-implied daily direction</p>
-      <h3 id="market">Retrieving saved observation…</h3>
-      <p id="expiry" class="secondary">Market end time will appear here.</p>
-      <div class="scores" aria-label="Source-reported outcome prices">
-        <div class="score"><div class="score-label">Up</div><div id="up" class="number up">—</div><div class="track"><div id="upbar" class="fill up-fill"></div></div></div>
-        <div class="score"><div class="score-label">Down</div><div id="down" class="number down">—</div><div class="track"><div id="downbar" class="fill down-fill"></div></div></div>
-      </div>
-      <p class="explanation">Source-reported contract prices, expressed as percentages. These are market-implied probabilities, not the percentage of traders who are bullish or bearish. Prices are shown as received, without rescaling.</p>
-      <div id="quality-box" class="notice" hidden><strong id="quality-title">Check this observation</strong><ul id="quality"></ul></div>
-      <dl class="details">
-        <div><dt>Collected (UK)</dt><dd id="timestamp">—</dd></div>
-        <div><dt>Source updated (UK)</dt><dd id="source-timestamp">—</dd></div>
-        <div><dt>Collection target (UK)</dt><dd id="scheduled">—</dd></div>
-        <div><dt>Estimated delay after target</dt><dd id="delay">—</dd></div>
-        <div><dt>Market trading volume</dt><dd id="volume">—</dd></div>
-        <div><dt>Market liquidity</dt><dd id="liquidity">—</dd></div>
-      </dl>
-      <details class="book-details" open>
-        <summary>Order book at collection</summary>
-        <p class="secondary">Bid / ask are dollars per $1 contract. Spread is the gap between them, in percentage points.</p>
-        <div class="books">
-          <section aria-label="Up order book"><h4>Up</h4><dl class="details compact"><div><dt>Best bid / ask</dt><dd id="up-book-prices">—</dd></div><div><dt>Spread</dt><dd id="up-spread">—</dd></div><div><dt>Book time (UK)</dt><dd id="up-book-time">—</dd></div></dl></section>
-          <section aria-label="Down order book"><h4>Down</h4><dl class="details compact"><div><dt>Best bid / ask</dt><dd id="down-book-prices">—</dd></div><div><dt>Spread</dt><dd id="down-spread">—</dd></div><div><dt>Book time (UK)</dt><dd id="down-book-time">—</dd></div></dl></section>
-        </div>
-      </details>
-      <p class="secondary rules">Resolution compares the Pyth gold close at 5pm New York time with the most recent prior trading-day close. Equal closes resolve 50/50. The original market rules govern each contract.</p>
-      <div class="actions"><a id="market-link" href="https://polymarket.com/finance/daily/gold" target="_blank" rel="noopener noreferrer">View original market</a><button type="button" id="refresh">Refresh saved data</button></div>
-      <p id="refresh-status" class="secondary" aria-live="polite"></p>
-    </section>
+    <p id="page-error" class="notice" role="status" hidden></p>
+    <div id="sources" aria-label="Gold sentiment sources"></div>
     <section class="card" aria-labelledby="history-title">
-      <div class="section-heading"><h2 id="history-title">Observation history</h2><a href="./data/history.jsonl" download>Download</a></div>
-      <p class="secondary">Actual collection times, newest first. Each market date is a separate daily contract.</p>
-      <p id="history-status" class="secondary" role="status">Loading saved history…</p>
-      <div class="table-scroll" tabindex="0" aria-label="Observation history, scroll horizontally if needed"><table id="history-table" hidden><thead><tr><th scope="col">Collected (UK)</th><th scope="col">Market date</th><th scope="col">Up</th><th scope="col">Down</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      <div class="section-heading"><h2 id="history-title">Original observation history</h2><a href="./data/history.csv" download>CSV</a></div>
+      <p class="secondary">Polymarket only · actual collection times, newest first. Separate market dates identify separate daily contracts. Other sources have no archived percentage history.</p>
+      <p id="history-status" class="secondary" role="status">Loading original history…</p>
+      <div class="table-scroll" tabindex="0" aria-label="Original Polymarket observation history"><table id="history-table" hidden><thead><tr><th scope="col">Collected (UK)</th><th scope="col">Market date</th><th scope="col">Up</th><th scope="col">Down</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      <p class="secondary"><a href="./data/history.jsonl" download>Download original JSONL records</a></p>
     </section>
-    <section class="card" aria-labelledby="xoomar-title">
-      <div class="section-heading"><h2 id="xoomar-title">XOOMAR</h2><span class="pill">Composite indicator</span></div>
-      <p class="secondary">Saved gold excerpt · daily collection target 9am UK</p>
-      <p id="xoomar-status" class="secondary" role="status">Checking saved excerpt…</p>
-      <iframe id="xoomar-frame" class="excerpt-frame" title="Attributed XOOMAR gold composite excerpt" hidden></iframe>
-      <p class="secondary"><a href="https://xoomar.com/markets/sentiment/gold" target="_blank" rel="noopener noreferrer">View XOOMAR gold data and methodology</a></p>
-    </section>
-    <section class="card" aria-labelledby="tradingview-title">
-      <div class="section-heading"><h2 id="tradingview-title">TradingView</h2><span class="pill">Technical analysis</span></div>
-      <p class="secondary">Gold / US dollar · OANDA price feed. Moving averages and oscillators; separate from trader positioning and market-implied probabilities.</p>
-      <div class="tradingview-widget-container" style="height:425px;width:100%">
-        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-        <script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
-        {"interval":"1D","width":"100%","height":425,"isTransparent":false,"symbol":"OANDA:XAUUSD","showIntervalTabs":true,"displayMode":"single","locale":"en","colorTheme":"dark"}
-        </script>
-      </div>
-      <p class="secondary"><a href="https://www.tradingview.com/symbols/XAUUSD/technicals/?exchange=OANDA" target="_blank" rel="noopener noreferrer">Gold technical analysis by TradingView</a></p>
-      <p class="secondary">The provider widget loads separately when you open this page. Its selected interval is not a saved 9am observation. If it is blank or unavailable, use the provider link above.</p>
-    </section>
-    <section class="card" aria-labelledby="tradersentiments-title">
-      <div class="section-heading"><h2 id="tradersentiments-title">Trader Sentiments</h2><span class="pill">Broker aggregate</span></div>
-      <p class="secondary">Gold · XAU/USD. This provider aggregates broker positioning and applies its own interpretation labels.</p>
-      <p class="notice">This aggregate includes broker feeds such as Dukascopy and Myfxbook. Treat it as one aggregate; its component feeds are not additional independent sources.</p>
-      <iframe class="provider-frame" src="https://tradersentiments.com/widget/sentiment/forex?theme=dark&amp;layout=table&amp;pairs=XAUUSD&amp;search=true" width="100%" height="360" frameborder="0" title="Trader Sentiments gold positioning widget" loading="lazy"></iframe>
-      <p class="secondary">Live Market Sentiment provided by <a href="https://tradersentiments.com/sentiment/forex" target="_blank" rel="noopener noreferrer">TraderSentiments</a>.</p>
-      <p class="secondary">The widget loads separately through the provider. Its underlying observation times are not independently verified here, and its readings are not archived as 9am observations. If unavailable, <a href="https://tradersentiments.com/sentiment/commodities/xau-usd" target="_blank" rel="noopener noreferrer">open the original gold page</a>.</p>
-    </section>
-    <footer><p>Polymarket observations and the XOOMAR excerpt are saved by GitHub. Refresh checks saved files; it does not trigger collection. Provider widgets load independently when the page opens. Always check dates, source times and the widget interval.</p><p>Four gold-only provider views. Different measurements remain separate. No combined sentiment score is calculated. Personal research only.</p></footer>
-    <noscript><p class="notice">Enable JavaScript to read the saved observation. You can also open <a href="./data/latest.json">the latest JSON file</a>.</p></noscript>
+    <footer>
+      <p>Polymarket and the attributed XOOMAR excerpt are collected on GitHub. Refresh checks saved files; it does not trigger collection. Provider widgets load separately and keep their own designs and data access controls.</p>
+      <p>“—” means unavailable, unreported or not accessible as a numeric feed. It never means zero. Percentage-point changes compare earlier observations of the same source, measurement and daily contract only.</p>
+      <p>All displayed instruments are gold/XAUUSD. Broker aggregates can overlap. Personal research only.</p>
+    </footer>
+    <noscript><p class="notice">Enable JavaScript to view the dashboard. Original <a href="./data/latest.json">Polymarket data</a> and the <a href="./data/xoomar.html">attributed XOOMAR excerpt</a> remain available.</p></noscript>
   </main>
 </body>
 </html>

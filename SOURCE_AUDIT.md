@@ -1,0 +1,52 @@
+# Existing-source standardization audit
+
+Scope: standardize the four existing XAU/USD views. No new source, survey, paid service, combined score or inferred missing percentage is introduced.
+
+## Inventory
+
+| Source | Measurement | Horizon | Available reading | Original storage / limits |
+| --- | --- | --- | --- | --- |
+| Polymarket | Prediction probability, represented by source-reported Up/Down contract prices | One dated close-to-close contract, ending 5pm New York | Up/Bullish and Down/Bearish percentages; neutral is not a quoted outcome | Original `latest.json`, `status.json`, `history.jsonl`, `history.csv` remain authoritative. Values are not rescaled. |
+| XOOMAR | Composite news/positioning indicator | Mixed component horizons, including weekly positioning inputs | Original score from −1 to +1; no sentiment percentages | Original attributed `xoomar.html` and `xoomar-status.json` preserved. No raw API mirror or numeric score history is introduced. |
+| TradingView | Technical rating based on indicators, using OANDA:XAUUSD | Daily interval initially; user may select another inside the widget | Provider displays Buy/Sell/Neutral technical ratings/counts | Official display-only widget retained. There is no connected authorised numeric API, source timestamp or archived rating baseline. Counts are not converted into percentages. |
+| Trader Sentiments | Aggregated broker positioning | Current provider snapshot; no defined forecast horizon | Provider displays gold Buy/Sell percentages and its own interpretation labels | Official gold-only widget retained. No copying of internal requests, broker data, timestamps or readings. Neutral is not supplied; provider times are unverified. Upstream overlap remains explicit. |
+
+**No survey source is connected.** The common model reserves the `survey` type so future survey observations cannot silently be treated as probabilities or positioning. It adds no survey reading.
+
+Dukascopy remains removed as a separate view because its current supported widget cannot be restricted to XAU/USD. Its data may still be an upstream of the Trader Sentiments aggregate; that does not create an additional dashboard source.
+
+## Shared presentation and data contract
+
+`source-model.js` provides one common source object for all four adapters; `source-schema.json` documents that structure. The model is constructed in browser memory from the original saved files or the source's documented widget capabilities. It contains source identity, XAU/USD instrument, measurement type, mode, horizon, bullish/bearish/neutral metrics, change units, source/collection times, availability, quality flags, original-file references and comparison identity.
+
+Every card uses the same renderer and ordering: source/status, type and horizon, three percentage slots with individual bars, percentage-point changes, comparison reference, source update and collection times in Europe/London, data/history availability, quality notices, original provider view and source link. Missing metrics are null in the model and displayed as `—`, with patterned unavailable bars and a reason. A genuine source-reported zero remains `0%`.
+
+XOOMAR's approved gold excerpt is parsed from our own already-published HTML figure, not from a third-party widget. Its original score is shown unchanged and credited; the original figure and full source attribution remain accessible. It is never mapped to a bullish/bearish percentage. No new numeric XOOMAR export or history dataset is published.
+
+External widgets retain their provider-controlled contents, design, branding and terms. The surrounding cards are standardized. Their summary percentage/change slots stay null because no authorised numeric feed is connected. Readers can see the provider's available values inside its original display; page load or iframe load is never substituted for a source update timestamp.
+
+## Percentage-point comparison rules
+
+- Only Polymarket currently has the numeric history required for percentage-point changes.
+- Compare the latest valid observation to the most recent strictly earlier valid observation with the same market ID, event ID, dated slug and market date.
+- Compute `(current source price − previous source price) × 100`. This is a percentage-point change, not percent relative return.
+- Exclude malformed records, fixtures, equal-time observations, future baselines and different daily contracts.
+- Preserve the original collection times. A missing baseline or unavailable neutral outcome remains null; it is never a zero change.
+- Widget histories are not fabricated. XOOMAR's score is not a percentage, so no percentage-point change is assigned to it.
+
+## Preservation
+
+The implementation baseline was repository commit `71b63cd`, containing five genuine historical observations. Before editing, hashes of all six original data files and copies of both original history files were retained outside the public repository for comparison. Local adapter/build verification confirmed that all six original files remained byte-for-byte unchanged. Adapters do not write or mutate source records. The original collector implementations are unchanged; future genuine collections may append observations and refresh latest/status as before.
+
+Original history remains downloadable in JSONL and CSV. Display sorting/deduplication does not rewrite it. The legacy `extras.js` remains versioned but is no longer loaded or packaged; its display logic is replaced by the common renderer. No source data is deleted as part of the refactor.
+
+## Checks and remaining limits
+
+- Existing Python collection tests cover live-data validation, discovery, clocks, DST, schedule inference, deduplication, source failures and preservation.
+- New Node tests cover all four source types, shared structure, genuine zeros versus null, invalid/nonfinite readings, no residual neutral percentage, same-contract comparisons, no lookahead, immutability, composite preservation, widget limitations and freshness states.
+- Browser checks at 320px and 390px mobile widths and 1280px desktop width cover all common cards, original-source links, XOOMAR credit, preserved readings under invalid/failing refresh responses, native widget output and horizontal overflow.
+- The GitHub workflow keeps the 9am Europe/London schedule and both independent collection steps. It now runs the common-adapter tests before collection. Publication is verified against the exact workflow run's existing source status files.
+
+Remaining limitations: widget-only values/times cannot be copied into fully native numeric summaries or pp histories without a permitted data feed; XOOMAR has no percentage split or numeric history; no survey population is currently represented; actual iPhone Safari/Home Screen behavior is not directly tested. Scheduled GitHub jobs can be delayed; all data retains actual observation times.
+
+Provider references: [Polymarket API](https://docs.polymarket.com/getting-started/api), [XOOMAR excerpt/data terms](https://xoomar.com/terms), [TradingView data FAQ](https://www.tradingview.com/widget-docs/faq/data/), [Trader Sentiments supported widget builder](https://tradersentiments.com/widget/forex-sentiment).

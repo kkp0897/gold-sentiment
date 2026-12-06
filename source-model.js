@@ -1,0 +1,94 @@
+/* Common source model. Adapters read original inputs without rewriting them. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SentimentModel = api;
+})(globalThis, function () {
+  'use strict';
+  const TYPES = ['prediction_probability','trader_positioning','survey','technical_rating','composite_indicator'];
+  const CATALOG = [
+    {id:'polymarket',name:'Polymarket',type:'prediction_probability',type_label:'Prediction probability',mode:'archived',horizon:'Daily close-to-close contract',url:'https://polymarket.com/finance/daily/gold',original_path:'./data/latest.json',percentage_note:'Up and Down contract prices × 100. Neutral is not an outcome; it is not inferred from the other prices.',history_note:'Timestamped original observations are available.',time_note:'Source updated is market metadata updatedAt, not a guaranteed price/trade time.'},
+    {id:'xoomar',name:'XOOMAR',type:'composite_indicator',type_label:'Composite indicator',mode:'excerpt',horizon:'Mixed news and positioning input horizons',url:'https://xoomar.com/markets/sentiment/gold',original_path:'./data/xoomar.html',percentage_note:'This source supplies a score from −1 to +1, not bullish/bearish/neutral percentages.',history_note:'Latest attributed excerpt only; no numeric score history is collected.',time_note:'Component ages differ. A recomputed composite does not refresh weekly COT data.'},
+    {id:'tradingview',name:'TradingView',type:'technical_rating',type_label:'Technical rating',mode:'widget',horizon:'1 day by default; the widget can select another interval',url:'https://www.tradingview.com/symbols/XAUUSD/technicals/?exchange=OANDA',original_path:null,percentage_note:'Buy/Sell/Neutral technical ratings are available inside the provider widget. No authorised numeric feed is connected; indicator counts are not converted into percentages.',history_note:'Provider view only; no archived ratings or comparison baseline.',time_note:'Source update time is not exposed to this dashboard. Page load time is not a data timestamp.'},
+    {id:'tradersentiments',name:'Trader Sentiments',type:'trader_positioning',type_label:'Trader positioning',mode:'widget',horizon:'Current aggregate snapshot; no defined forecast period',url:'https://tradersentiments.com/sentiment/commodities/xau-usd',original_path:null,percentage_note:'Buy/Sell positioning percentages are visible in the provider widget. They are not copied into a numeric feed; neutral positioning is not supplied.',history_note:'Provider view only; no archived positioning or comparison baseline.',time_note:'Underlying broker observation times are not independently available.',overlap_note:'Includes broker feeds such as Dukascopy and Myfxbook. Its component feeds are not additional independent samples.'}
+  ];
+  function finite(value,min=-Infinity,max=Infinity) {return typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max;}
+  function stamp(value) {return typeof value==='string'&&/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(value)&&Number.isFinite(Date.parse(value));}
+  function metric(reason) {return {value:null,unit:'percent',change_pp:null,source_label:null,reason,change_reason:reason?'No accessible numeric percentage; change cannot be calculated.':'No comparable saved percentage observation.'};}
+  function create(id) {
+    const definition=CATALOG.find(source=>source.id===id);
+    if(!definition)throw Error('Unknown source');
+    const source={schema_version:1,...definition,overlap_note:definition.overlap_note||null,instrument:'XAU/USD',percentages:{},score:{value:null,min:null,max:null,reason:'This source does not supply a composite score.'},source_updated_at_utc:null,collected_at_utc:null,last_attempt_at_utc:null,comparison:{observed_at_utc:null,identity:null},availability:{state:definition.mode==='widget'?'widget_only':'unavailable',detail:definition.mode==='widget'?'Provider display only; numeric values and data timestamps are unavailable to this dashboard.':'No validated saved reading is available.'},quality:[],original:{path:definition.original_path,observation_id:null,record:null},market:null};
+    for(const key of ['bullish','bearish','neutral'])source.percentages[key]=metric(definition.mode==='widget'?'View in provider widget.':definition.mode==='excerpt'?'Percentages not reported.':'Not reported by source.');
+    if(id==='tradersentiments')source.percentages.neutral.reason='Neutral positioning is not supplied by this source.';
+    return source;
+  }
+  function validRecord(d) {
+    if(!d||d.schema_version!==2||d.source!=='Polymarket'||String(d.series_id)!=='11307'||d.series_slug!=='gold-daily-up-or-down'||d.test_snapshot||d.fixture||d.is_fixture||!finite(d.up,0,1)||!finite(d.down,0,1)||Math.abs(d.up+d.down-1)>.02||!stamp(d.retrieved_at_utc)||!stamp(d.ends_at_utc)||!stamp(d.source_updated_at_utc)||!d.observation_id||!d.market_id||!d.event_id||!/^\d{4}-\d\d-\d\d$/.test(d.market_date||'')||!/^xauusd-up-or-down-on-[a-z]+-\d{1,2}-\d{4}$/.test(d.market_slug||'')||d.market_url!=='https://polymarket.com/event/'+d.market_slug)throw Error('Invalid saved Polymarket observation.');
+    for(const key of ['volume_usd','liquidity_usd','delay_seconds'])if(d[key]!=null&&!finite(d[key],0))throw Error('Invalid saved Polymarket metric.');
+    const day=Date.parse(d.market_date+'T12:00:00Z');
+    if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==d.market_date)throw Error('Invalid market date.');
+    for(const label of ['Up','Down']){const book=d.orderbooks?.[label];if(book==null)continue;for(const key of ['best_bid','best_ask','spread','last_trade_price'])if(book[key]!=null&&!finite(book[key],0,1))throw Error('Invalid saved order book.');if(book.timestamp_utc!=null&&!stamp(book.timestamp_utc))throw Error('Invalid order-book timestamp.');if(finite(book.best_bid)&&finite(book.best_ask)&&book.best_bid>book.best_ask)throw Error('Crossed saved order book.');}
+    if(d.flags!=null&&(!Array.isArray(d.flags)||d.flags.some(f=>typeof f!=='string')))throw Error('Invalid source quality flags.');
+    return d;
+  }
+  function records(text) {
+    const rows=[],ids=new Set();let invalid=0;
+    for(const line of text.split(/\r?\n/).filter(line=>line.trim())) {
+      try {const row=validRecord(JSON.parse(line));if(!ids.has(row.observation_id)){ids.add(row.observation_id);rows.push(row);}}
+      catch {invalid++;}
+    }
+    rows.sort((a,b)=>Date.parse(b.retrieved_at_utc)-Date.parse(a.retrieved_at_utc));
+    return {rows,invalid};
+  }
+  function validateStatus(status) {if(!status||typeof status.ok!=='boolean'||!stamp(status.attempted_at_utc)||(status.error!=null&&typeof status.error!=='string'))throw Error('Collection status unavailable or invalid.');return status;}
+  function polymarket(record,status=null,history=[]) {
+    const d=validRecord(record),s=create('polymarket');
+    s.url=d.market_url;s.source_updated_at_utc=d.source_updated_at_utc;s.collected_at_utc=d.retrieved_at_utc;
+    s.original.observation_id=d.observation_id;s.original.record=d; // Reference retained without mutation.
+    s.market={date:d.market_date,ends_at_utc:d.ends_at_utc,title:d.market_title,market_id:d.market_id,event_id:d.event_id};
+    s.percentages.bullish={...metric(null),value:d.up*100,source_label:'Up'};
+    s.percentages.bearish={...metric(null),value:d.down*100,source_label:'Down'};
+    s.percentages.neutral.reason='Not an outcome in this binary contract.';
+    s.availability={state:'saved',detail:'Validated saved contract prices; percentage points compare the same daily contract only.'};
+    s.quality=[...(d.flags||[])];
+    const previous=history.filter(old=>{
+      try {validRecord(old);return old.market_id===d.market_id&&old.event_id===d.event_id&&old.market_date===d.market_date&&old.market_slug===d.market_slug&&Date.parse(old.retrieved_at_utc)<Date.parse(d.retrieved_at_utc);}
+      catch{return false;}
+    }).sort((a,b)=>Date.parse(b.retrieved_at_utc)-Date.parse(a.retrieved_at_utc))[0];
+    if(previous){
+      s.comparison={observed_at_utc:previous.retrieved_at_utc,identity:d.market_id};
+      for(const [name,key] of [['bullish','up'],['bearish','down']]){s.percentages[name].change_pp=Number(((d[key]-previous[key])*100).toFixed(8));s.percentages[name].change_reason=null;}
+    }
+    if(status){validateStatus(status);s.last_attempt_at_utc=status.attempted_at_utc;if(!status.ok&&Date.parse(status.attempted_at_utc)>=Date.parse(d.retrieved_at_utc)){s.availability={state:'collection_failed',detail:'Latest collection failed. The last successful reading and its original timestamps remain visible.'};s.quality.push(status.error||'Collection failed.');}if(status.deduplicated)s.quality.push('Rerun reused an existing observation; no new reading was added.');}
+    return validate(s);
+  }
+  function xoomar(excerpt,status=null) {
+    const s=create('xoomar');
+    if(!excerpt||!finite(excerpt.score,-1,1)||!stamp(excerpt.source_updated_at_utc)||!stamp(excerpt.collected_at_utc)||excerpt.attribution_valid!==true)throw Error('Invalid attributed XOOMAR excerpt.');
+    s.score={value:excerpt.score,min:-1,max:1,reason:null};s.source_updated_at_utc=excerpt.source_updated_at_utc;s.collected_at_utc=excerpt.collected_at_utc;
+    s.availability={state:'saved',detail:'Validated attributed composite excerpt. No percentages or percentage-point changes are reported.'};
+    if(status){validateStatus(status);s.last_attempt_at_utc=status.attempted_at_utc;if(!status.ok&&Date.parse(status.attempted_at_utc)>=Date.parse(s.collected_at_utc)){s.availability={state:'collection_failed',detail:'Latest collection failed; the prior attributed excerpt is retained.'};s.quality.push(status.error||'Collection failed.');}}
+    return validate(s);
+  }
+  function unavailable(id,error) {const s=create(id);s.availability.detail=error||s.availability.detail;return s;}
+  function validate(s) {
+    if(s.schema_version!==1||!CATALOG.some(d=>d.id===s.id)||!TYPES.includes(s.type)||s.instrument!=='XAU/USD')throw Error('Invalid common source identity.');
+    for(const key of ['bullish','bearish','neutral']){const m=s.percentages[key];if(!m||(m.value!==null&&!finite(m.value,0,100))||(m.change_pp!==null&&!finite(m.change_pp,-100,100))||(m.value===null&&m.change_pp!==null))throw Error('Invalid percentage or change.');}
+    for(const key of ['source_updated_at_utc','collected_at_utc','last_attempt_at_utc'])if(s[key]!==null&&!stamp(s[key]))throw Error('Invalid common source timestamp.');
+    if(s.score.value!==null&&!finite(s.score.value,-1,1))throw Error('Invalid composite score.');
+    return s;
+  }
+  function health(source,now=Date.now()) {
+    const flags=[...source.quality];let state=source.availability.state;
+    const observedTimes=[source.collected_at_utc,source.source_updated_at_utc].filter(stamp);
+    const times=[...observedTimes,...Object.values(source.original.record?.orderbooks||{}).map(b=>b?.timestamp_utc)].filter(stamp);
+    if(times.some(t=>Date.parse(t)>now+300000)){state='invalid_time';flags.push('A source or collection timestamp is in the future. Check the record and device clock.');}
+    else if(observedTimes.some(t=>now-Date.parse(t)>30*3600000)){if(state!=='collection_failed')state='stale';flags.push('Source or collection timestamp is more than 30 hours old.');}
+    if(source.market&&now>=Date.parse(source.market.ends_at_utc)){if(!['collection_failed','invalid_time'].includes(state))state='ended';flags.push('This daily contract has ended. Its saved prices are retained.');}
+    const d=source.original.record;
+    if(d){for(const name of ['Up','Down']){const b=d.orderbooks?.[name];if(!b||!stamp(b.timestamp_utc))flags.push(name+' order-book timestamp is unavailable.');else if(now-Date.parse(b.timestamp_utc)>3600000)flags.push(name+' order book is over one hour old.');}}
+    return {state,flags:[...new Set(flags)]};
+  }
+  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,validate,health};
+});

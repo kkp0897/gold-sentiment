@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kkp0897.github.io/gold-sentiment/source-schema.json",
+  "title": "Gold dashboard common source model v1",
+  "description": "Display adapters share this model in memory. Original source files/history remain authoritative. Widget-only readings stay null; a score is never converted to a percentage.",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "instrument", "type", "mode", "horizon", "percentages", "score", "source_updated_at_utc", "collected_at_utc", "last_attempt_at_utc", "comparison", "availability", "quality", "original", "market"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"enum": ["polymarket", "xoomar", "tradingview", "tradersentiments"]},
+    "name": {"type": "string"},
+    "instrument": {"const": "XAU/USD"},
+    "type": {"enum": ["prediction_probability", "trader_positioning", "survey", "technical_rating", "composite_indicator"]},
+    "mode": {"enum": ["archived", "excerpt", "widget"]},
+    "horizon": {"type": "string"},
+    "percentages": {"type": "object", "required": ["bullish", "bearish", "neutral"], "additionalProperties": false, "properties": {"bullish": {"$ref": "#/$defs/percentage"}, "bearish": {"$ref": "#/$defs/percentage"}, "neutral": {"$ref": "#/$defs/percentage"}}},
+    "score": {"type": "object", "required": ["value", "min", "max", "reason"], "properties": {"value": {"type": ["number", "null"], "minimum": -1, "maximum": 1}, "min": {"type": ["number", "null"]}, "max": {"type": ["number", "null"]}, "reason": {"type": ["string", "null"]}}},
+    "source_updated_at_utc": {"$ref": "#/$defs/time"},
+    "collected_at_utc": {"$ref": "#/$defs/time"},
+    "last_attempt_at_utc": {"$ref": "#/$defs/time"},
+    "comparison": {"type": "object", "required": ["observed_at_utc", "identity"], "properties": {"observed_at_utc": {"$ref": "#/$defs/time"}, "identity": {"type": ["string", "null"]}}},
+    "availability": {"type": "object", "required": ["state", "detail"], "properties": {"state": {"enum": ["saved", "widget_only", "unavailable", "collection_failed"]}, "detail": {"type": "string"}}},
+    "quality": {"type": "array", "items": {"type": "string"}},
+    "original": {"type": "object", "required": ["path", "observation_id", "record"], "properties": {"path": {"type": ["string", "null"]}, "observation_id": {"type": ["string", "null"]}, "record": {"type": ["object", "null"]}}},
+    "market": {"type": ["object", "null"]}
+  },
+  "$defs": {
+    "time": {"type": ["string", "null"], "format": "date-time"},
+    "percentage": {"type": "object", "required": ["value", "unit", "change_pp", "source_label", "reason", "change_reason"], "properties": {"value": {"type": ["number", "null"], "minimum": 0, "maximum": 100}, "unit": {"const": "percent"}, "change_pp": {"type": ["number", "null"], "minimum": -100, "maximum": 100}, "source_label": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]}, "change_reason": {"type": ["string", "null"]}}}
+  }
+}

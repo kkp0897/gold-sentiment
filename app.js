@@ -1,168 +1,165 @@
 'use strict';
 (() => {
-  const $ = id => document.getElementById(id);
-  const HOUR = 60 * 60 * 1000;
-  const UK = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/London',dateStyle:'medium',timeStyle:'medium'});
-  const ET = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-  const DAY = new Intl.DateTimeFormat('en-GB', {timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
-  const MONEY = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
-  const PERCENT = new Intl.NumberFormat('en-GB', {style:'percent',maximumFractionDigits:1});
-  let observation = null;
-  let collection = null;
-  let refreshError = null;
-  let statusError = null;
-  let refreshedAt = 0;
-  let loading = false;
-
-  function number(value, minimum = 0, maximum = Infinity) {
-    return typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum;
-  }
-  function stamp(value) {
-    return typeof value === 'string' && /^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(value) && Number.isFinite(Date.parse(value));
-  }
-  function day(value) {
-    return typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value+'T12:00:00Z')) && new Date(value+'T12:00:00Z').toISOString().slice(0,10) === value;
-  }
-  function validate(d) {
-    if (!d || d.schema_version !== 2 || d.source !== 'Polymarket' || String(d.series_id) !== '11307' || d.series_slug !== 'gold-daily-up-or-down' || d.test_snapshot === true || d.fixture === true || d.is_fixture === true || !number(d.up,0,1) || !number(d.down,0,1) || Math.abs(d.up+d.down-1) > .02 || !day(d.market_date) || !stamp(d.retrieved_at_utc) || !stamp(d.ends_at_utc) || !/^xauusd-up-or-down-on-[a-z]+-\d{1,2}-\d{4}$/.test(d.market_slug || '') || typeof d.observation_id !== 'string' || !d.observation_id) {
-      throw new Error('Saved observation failed validation.');
+  const M=window.SentimentModel;
+  const UK=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'medium'});
+  const pct=new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
+  const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+  const $=id=>document.getElementById(id);
+  const uk=t=>M.stamp(t)?UK.format(new Date(t)):'Not supplied';
+  const value=v=>M.finite(v,0)?money.format(v):'Unavailable';
+  const sources=new Map(M.CATALOG.map(d=>[d.id,M.create(d.id)]));
+  const cards=new Map(),refreshErrors=new Map();
+  let rows=[],historyInvalid=0,historyError=null,loading=false,lastChecked=0;
+  const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;return node;};
+  function detail(dl,label,text) {const item=el('div');item.append(el('dt',null,label),el('dd',null,text));dl.append(item);}
+  function createCard(source) {
+    const card=el('section','card source-card');card.id=source.id+'-card';card.dataset.sourceId=source.id;
+    card.setAttribute('aria-labelledby',source.id+'-title');
+    const heading=el('div','section-heading'),title=el('h2',null,source.name),status=el('span','pill','Checking');
+    title.id=source.id+'-title';status.setAttribute('role','status');heading.append(title,status);
+    const type=el('p','type-label',source.type_label+' · XAU/USD'),horizon=el('p','secondary horizon');
+    const metrics=el('div','metrics');metrics.setAttribute('aria-label',source.name+' percentage availability');
+    const fields={};
+    for(const key of ['bullish','bearish','neutral']){
+      const box=el('div','metric '+key),label=el('div','metric-label',key[0].toUpperCase()+key.slice(1));
+      const number=el('div','metric-number','—'),change=el('div','metric-change','Change unavailable');
+      const track=el('div','track'),fill=el('div','fill');track.append(fill);
+      const note=el('p','metric-note');box.append(label,number,change,track,note);metrics.append(box);
+      fields[key]={box,label,number,change,track,fill,note};
     }
-    if (d.market_url !== 'https://polymarket.com/event/'+d.market_slug) throw new Error('Saved market link failed validation.');
-    if (d.source_updated_at_utc != null && !stamp(d.source_updated_at_utc)) throw new Error('Saved source timestamp is invalid.');
-    if (d.scheduled_for_utc != null && !stamp(d.scheduled_for_utc)) throw new Error('Saved collection target is invalid.');
-    for (const field of ['volume_usd','liquidity_usd','delay_seconds']) if (d[field] != null && !number(d[field])) throw new Error('Saved market metrics are invalid.');
-    if (d.flags != null && (!Array.isArray(d.flags) || d.flags.some(flag => typeof flag !== 'string'))) throw new Error('Saved quality flags are invalid.');
-    for (const label of ['Up','Down']) {
-      const book = d.orderbooks?.[label];
-      if (book == null) continue;
-      for (const field of ['best_bid','best_ask','spread','last_trade_price']) if (book[field] != null && !number(book[field],0,1)) throw new Error('Saved order book prices are invalid.');
-      if (book.timestamp_utc != null && !stamp(book.timestamp_utc)) throw new Error('Saved order book time is invalid.');
-      if (number(book.best_bid,0,1) && number(book.best_ask,0,1) && book.best_bid > book.best_ask) throw new Error('Saved order book is crossed.');
-    }
-    return d;
+    const explanation=el('p','secondary',source.percentage_note),comparison=el('p','secondary comparison');
+    const score=el('div','native-score');score.hidden=true;
+    const availability=el('p','availability'),meta=el('dl','details'),timeNote=el('p','secondary',source.time_note);
+    const warnings=el('div','notice');warnings.hidden=true;warnings.setAttribute('role','status');
+    const native=el('div','original-view');
+    const link=el('a','source-link',source.id==='xoomar'?'Data: XOOMAR':source.name+' original source');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+    card.append(heading,type,horizon,metrics,explanation,comparison,score,availability,meta,timeNote,warnings,native,link);
+    if(source.overlap_note)card.insertBefore(el('p','notice overlap-note',source.overlap_note),native);
+    $('sources').append(card);
+    const refs={card,status,horizon,fields,comparison,score,availability,meta,warnings,native,link};cards.set(source.id,refs);
+    if(source.id==='tradingview')addTradingView(native);
+    if(source.id==='tradersentiments')addTraderSentiments(native);
+    if(source.id==='xoomar')addExcerpt(native,refs);
+    return refs;
   }
-  const uk = value => stamp(value) ? UK.format(new Date(value)) : 'Not available';
-  const marketDay = value => DAY.format(new Date(value+'T12:00:00Z'));
-  const money = value => number(value) ? MONEY.format(value) : 'Not available';
-  const price = value => number(value,0,1) ? '$'+value.toFixed(3) : 'Unavailable';
-  const duration = seconds => {
-    if (!number(seconds)) return 'Not applicable';
-    if (seconds < 60) return Math.round(seconds)+' seconds';
-    return (seconds/60).toLocaleString('en-GB',{maximumFractionDigits:1})+' minutes';
-  };
-  function render() {
-    const d = observation;
-    if (!d) {
-      $('status').textContent = loading ? 'Loading' : 'Unavailable';
-      $('status').dataset.tone = loading ? '' : 'error';
-      $('market').textContent = loading ? 'Retrieving saved observation…' : 'No valid saved observation available';
-      const error = refreshError || (collection?.ok === false ? collection.error : null) || 'The first successful API collection will appear here.';
-      showWarnings([error], 'Observation unavailable');
-      return;
-    }
-    $('market').textContent = 'Gold Up/Down for '+marketDay(d.market_date);
-    $('expiry').textContent = 'Ends '+uk(d.ends_at_utc)+' UK · '+ET.format(new Date(d.ends_at_utc));
-    for (const label of ['Up','Down']) {
-      const id = label.toLowerCase();
-      $(id).textContent = PERCENT.format(d[id]);
-      $(id+'bar').style.width = (d[id]*100)+'%';
-      const book = d.orderbooks?.[label];
-      $(id+'-book-prices').textContent = book ? price(book.best_bid)+' / '+price(book.best_ask) : 'Not available';
-      $(id+'-spread').textContent = number(book?.spread,0,1) ? (book.spread*100).toLocaleString('en-GB',{maximumFractionDigits:2})+' pp' : 'Not available';
-      $(id+'-book-time').textContent = uk(book?.timestamp_utc);
-    }
-    $('timestamp').textContent = uk(d.retrieved_at_utc);
-    $('source-timestamp').textContent = uk(d.source_updated_at_utc);
-    $('scheduled').textContent = d.scheduled_for_utc ? uk(d.scheduled_for_utc)+(d.schedule_basis === 'inferred_from_run_created_at' ? ' (inferred)' : '') : 'Manual collection';
-    $('delay').textContent = duration(d.delay_seconds);
-    $('volume').textContent = money(d.volume_usd);
-    $('liquidity').textContent = money(d.liquidity_usd);
-    $('market-link').href = d.market_url;
-
-    const warnings = [...(d.flags || [])];
-    const now = Date.now();
-    let state = 'Saved observation';
-    let tone = '';
-    function warn(message, label, severity = 'warning') {warnings.push(message);if(label){state=label;tone=severity;}}
-    if (!stamp(d.source_updated_at_utc)) warn('Source update time is unavailable.');
-    else if (now-Date.parse(d.source_updated_at_utc) > 30*HOUR) warn('Market metadata has not been updated for more than 30 hours.','Source stale');
-    for (const label of ['Up','Down']) {
-      const book = d.orderbooks?.[label];
-      if (!book || !stamp(book.timestamp_utc)) warn(label+' order book time is unavailable.');
-      else if (now-Date.parse(book.timestamp_utc) > HOUR) warn(label+' order book is more than one hour old.');
-      if (!number(book?.best_bid,0,1) || !number(book?.best_ask,0,1)) warn(label+' order book has a missing bid or ask.');
-      if (number(book?.spread,0,1) && book.spread > .10) warn(label+' has a wide spread (more than 10 percentage points).');
-    }
-    if (!number(d.volume_usd)) warn('Trading volume is unavailable.');
-    else if (d.volume_usd < 1000 && !warnings.some(flag => /volume.*low|low.*volume/i.test(flag))) warn('Low recorded trading volume (below $1,000): prices may reflect very few trades.');
-    if (!number(d.liquidity_usd)) warn('Liquidity is unavailable.');
-    else if (d.liquidity_usd < 1000 && !warnings.some(flag => /liquidity.*low|low.*liquidity/i.test(flag))) warn('Low recorded liquidity (below $1,000): prices may be sensitive to small orders.');
-    if (d.ready === false && !warnings.some(flag => flag.includes('ready=false'))) warn('The market reported ready=false.');
-    if (d.accepting_orders === false) warn('The market was not accepting orders at collection.');
-    if (now-Date.parse(d.retrieved_at_utc) > 30*HOUR) warn('The saved observation is more than 30 hours old.','Stale');
-    if (now >= Date.parse(d.ends_at_utc)) warn('This market has ended. These are its saved prices; a later market has not yet been collected.','Market ended');
-    const allTimes = [d.retrieved_at_utc,d.source_updated_at_utc,...['Up','Down'].map(label => d.orderbooks?.[label]?.timestamp_utc)];
-    if (allTimes.some(value => stamp(value) && Date.parse(value) > now+5*60*1000)) warn('A saved timestamp is in the future. Check your device clock and collection record.','Check timestamps','error');
-    if (collection?.ok === false && Date.parse(collection.attempted_at_utc) >= Date.parse(d.retrieved_at_utc)) warn('The latest collection failed at '+uk(collection.attempted_at_utc)+'. '+(collection.error || 'No new reading was saved.')+' The prior successful observation is shown.','Collection failed','error');
-    if (statusError) warn(statusError);
-    if (collection?.deduplicated === true) warn('The latest workflow was a rerun of an existing collection. It retained that observation without adding a new reading.');
-    if (refreshError) warn(refreshError+' The previously loaded observation is shown.','Refresh failed','error');
-    if (warnings.length && !tone) {state='Check quality';tone='warning';}
-    $('status').textContent = state;
-    $('status').dataset.tone = tone;
-    showWarnings(warnings);
+  function disclosure(parent,label,open=false) {const d=el('details','provider-details');d.open=open;d.append(el('summary',null,label));parent.append(d);return d;}
+  function addTradingView(parent) {
+    const d=disclosure(parent,'Provider technical ratings',true);
+    d.append(el('p','secondary','Initial interval: 1 day. The selected widget interval can change; source time and percentage history are not exposed to this dashboard.'));
+    const container=el('div','tradingview-widget-container');container.style.height='425px';container.style.width='100%';
+    const inner=el('div','tradingview-widget-container__widget');container.append(inner);
+    const script=document.createElement('script');script.async=true;script.src='https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js';
+    script.textContent=JSON.stringify({interval:'1D',width:'100%',height:425,isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:true,displayMode:'single',locale:'en',colorTheme:'dark'});
+    container.append(script);d.append(container);
+    d.append(el('p','secondary','Technical analysis provided by TradingView. If the widget is unavailable, use the original-source link below.'));
   }
-  function showWarnings(messages, title = 'Check this observation') {
-    const unique = [...new Set(messages.filter(message => typeof message === 'string' && message))];
-    $('quality-title').textContent = title;
-    $('quality').replaceChildren(...unique.map(message => {const li=document.createElement('li');li.textContent=message;return li;}));
-    $('quality-box').hidden = !unique.length;
+  function addTraderSentiments(parent) {
+    const d=disclosure(parent,'Provider positioning percentages',true),frame=el('iframe','provider-frame');
+    frame.src='https://tradersentiments.com/widget/sentiment/forex?theme=dark&layout=table&pairs=XAUUSD&search=true';
+    frame.title='Trader Sentiments XAUUSD positioning widget';frame.height='360';frame.width='100%';frame.loading='lazy';
+    d.append(frame);
+    const credit=el('p','secondary','Live Market Sentiment provided by '),link=el('a',null,'TraderSentiments');
+    link.href='https://tradersentiments.com/sentiment/forex';link.target='_blank';link.rel='noopener noreferrer';credit.append(link);d.append(credit);
+    d.append(el('p','secondary','Provider-defined Buy/Sell and interpretation labels are shown unchanged. Its “LIVE” label is not an independently verified timestamp.'));
   }
-  function renderHistory(text) {
-    const rows = [];
-    const ids = new Set();
-    let invalid = 0;
-    for (const line of text.split(/\r?\n/).filter(line => line.trim())) {
-      try {const row=validate(JSON.parse(line));if(!ids.has(row.observation_id)){ids.add(row.observation_id);rows.push(row);}}
-      catch {invalid++;}
+  function addExcerpt(parent,refs) {
+    const d=disclosure(parent,'Original attributed excerpt and source credit'),frame=el('iframe','excerpt-frame');
+    frame.title='Original attributed XOOMAR gold composite excerpt';frame.hidden=true;refs.excerptFrame=frame;
+    const resize=()=>{try{if(!frame.hidden)frame.style.height=Math.max(200,frame.contentDocument.documentElement.scrollHeight+4)+'px';}catch{}};
+    frame.addEventListener('load',()=>{try{if(!frame.contentDocument.body.dataset.sourceTime)throw Error();frame.hidden=false;resize();frame.contentDocument.addEventListener('toggle',resize,true);}catch{frame.hidden=true;}});
+    d.addEventListener('toggle',resize);window.addEventListener('resize',resize);d.append(frame);
+    d.append(el('p','secondary','This preserved provider excerpt uses its original UTC timestamps. The common source summary above converts those times to UK time.'));
+  }
+  function renderCard(s) {
+    const r=cards.get(s.id),health=M.health(s),errors=refreshErrors.get(s.id),flags=[...health.flags];
+    if(errors)flags.push(errors+' The previously validated reading, if any, retains its original timestamps.');
+    const labels={saved:'Saved reading',widget_only:'Provider view only',unavailable:'Unavailable',collection_failed:'Collection failed',stale:'Stale',ended:'Contract ended',invalid_time:'Check timestamps'};
+    r.status.textContent=errors?'Refresh unverified':health.state==='saved'&&flags.length?'Check quality':labels[health.state];
+    r.status.dataset.tone=['unavailable','collection_failed','invalid_time'].includes(health.state)||errors?'error':['stale','ended'].includes(health.state)||flags.length?'warning':'';
+    r.horizon.textContent=s.market?'Daily contract for '+s.market.date+' · closes '+uk(s.market.ends_at_utc)+' UK':s.horizon;
+    for(const [key,m] of Object.entries(s.percentages)) {
+      const f=r.fields[key],known=M.finite(m.value,0,100);
+      f.label.textContent=key[0].toUpperCase()+key.slice(1)+(m.source_label?' · '+m.source_label:'');
+      f.number.textContent=known?pct.format(m.value)+'%':'—';f.box.dataset.available=String(known);
+      f.change.textContent=M.finite(m.change_pp)?(m.change_pp>0?'+':'')+pct.format(m.change_pp)+' pp':'Change unavailable';
+      f.change.title=m.change_reason||'Percentage-point change from the previous comparable saved observation.';
+      f.track.dataset.available=String(known);f.fill.style.width=known?m.value+'%':'0%';
+      f.track.setAttribute('aria-label',known?key+' '+pct.format(m.value)+' percent':'No '+key+' percentage available');
+      f.note.textContent=known?'Source-reported':s.mode==='widget'?(s.id==='tradersentiments'&&key==='neutral'?'Not supplied':'Provider view only'):s.mode==='excerpt'?'Not a percentage':'Not supplied';
+      f.note.title=m.reason||'';
     }
-    rows.sort((a,b) => Date.parse(b.retrieved_at_utc)-Date.parse(a.retrieved_at_utc));
-    $('history-body').replaceChildren(...rows.slice(0,20).map(row => {
-      const tr=document.createElement('tr');
-      for(const value of [uk(row.retrieved_at_utc),marketDay(row.market_date),PERCENT.format(row.up),PERCENT.format(row.down)]) {const td=document.createElement('td');td.textContent=value;tr.append(td);}
-      return tr;
-    }));
-    $('history-table').hidden = !rows.length;
-    $('history-status').textContent = (rows.length ? 'Showing '+Math.min(rows.length,20)+' of '+rows.length+' saved observations.' : 'No validated observations in the saved history yet.')+(invalid ? ' '+invalid+' invalid history record(s) could not be displayed.' : '');
+    r.comparison.textContent=s.comparison.observed_at_utc?'Changes vs '+uk(s.comparison.observed_at_utc)+' UK · same daily contract.':s.mode==='archived'?'No earlier comparable saved observation for this daily contract.':s.history_note+' Percentage-point change is unavailable.';
+    r.score.hidden=!M.finite(s.score.value);
+    if(!r.score.hidden){r.score.replaceChildren(el('span','secondary','Original composite score · scale −1 to +1'),el('strong',null,(s.score.value>0?'+':'')+s.score.value.toFixed(3)));}
+    r.availability.textContent=s.availability.detail;r.meta.replaceChildren();
+    detail(r.meta,'Sentiment type',s.type_label);
+    detail(r.meta,'Time horizon',s.horizon);
+    detail(r.meta,'Last source update (UK)',uk(s.source_updated_at_utc));
+    detail(r.meta,'Collected (UK)',s.mode==='widget'?'Not collected · provider widget':uk(s.collected_at_utc));
+    detail(r.meta,'Data availability',s.mode==='widget'?'Widget only · percentages not accessible as a numeric feed':s.availability.state==='unavailable'?'No validated saved data':s.mode==='excerpt'?'Attributed score excerpt · no percentages':'Saved percentages and original records');
+    detail(r.meta,'History availability',s.history_note);
+    if(s.last_attempt_at_utc)detail(r.meta,'Last collection attempt (UK)',uk(s.last_attempt_at_utc));
+    r.warnings.hidden=!flags.length;r.warnings.replaceChildren();
+    if(flags.length){r.warnings.append(el('strong',null,'Data quality'));const list=el('ul');for(const text of new Set(flags))list.append(el('li',null,text));r.warnings.append(list);}
+    r.link.href=s.url;
+    if(s.id==='polymarket')renderMarketDetails(s,r);
   }
-  async function get(path, asText = false) {
-    const response = await fetch(path+'?v='+Date.now(), {cache:'no-store'});
-    if (!response.ok) throw new Error('HTTP '+response.status);
-    return asText ? response.text() : response.json();
+  function renderMarketDetails(s,r) {
+    if(!s.original.record)return;
+    let panel=r.native.querySelector('details');if(!panel)panel=disclosure(r.native,'Market liquidity, spreads and original observation');
+    let body=panel.querySelector('.market-details-body');if(!body){body=el('div','market-details-body');panel.append(body);}
+    body.replaceChildren();const d=s.original.record,dl=el('dl','details');
+    detail(dl,'Market date',d.market_date);detail(dl,'Market close (UK)',uk(d.ends_at_utc));
+    detail(dl,'Trading volume',value(d.volume_usd));detail(dl,'Liquidity',value(d.liquidity_usd));
+    detail(dl,'Scheduled target (UK)',d.scheduled_for_utc?uk(d.scheduled_for_utc)+' (inferred)':'Manual / code-triggered observation');
+    detail(dl,'Estimated delay',M.finite(d.delay_seconds,0)?pct.format(d.delay_seconds/60)+' minutes':'Not applicable');
+    for(const label of ['Up','Down']){const b=d.orderbooks?.[label];detail(dl,label+' best bid / ask',b?(M.finite(b.best_bid,0,1)?'$'+b.best_bid.toFixed(3):'Unavailable')+' / '+(M.finite(b.best_ask,0,1)?'$'+b.best_ask.toFixed(3):'Unavailable'):'Unavailable');detail(dl,label+' spread',M.finite(b?.spread,0,1)?pct.format(b.spread*100)+' pp':'Unavailable');detail(dl,label+' book time (UK)',uk(b?.timestamp_utc));}
+    body.append(dl,el('p','secondary','Resolution compares Pyth’s gold close at 5pm New York time with the most recent prior trading-day close. Equal closes resolve 50/50 under the original rules. That tie rule is not a third quoted neutral outcome.'));
+    const link=el('a',null,'Original saved observation JSON');link.href='./data/latest.json';body.append(link);
   }
+  function renderHistory() {
+    $('history-body').replaceChildren(...rows.slice(0,20).map(row=>{const tr=el('tr');for(const text of [uk(row.retrieved_at_utc),row.market_date,pct.format(row.up*100)+'%',pct.format(row.down*100)+'%'])tr.append(el('td',null,text));return tr;}));
+    $('history-table').hidden=!rows.length;
+    $('history-status').textContent=(rows.length?'Showing '+Math.min(20,rows.length)+' of '+rows.length+' original observations.':'No validated original observations available.')+(historyInvalid?' '+historyInvalid+' invalid records were not displayed.':'')+(historyError?' '+historyError:'');
+  }
+  function render() {sources.forEach(renderCard);window.dashboardSources=Array.from(sources.values());}
+  function extractExcerpt(text) {
+    // Parse only our own authorised, attributed HTML figure; do not scrape provider widgets.
+    const doc=new DOMParser().parseFromString(text,'text/html'),raw=doc.querySelector('.score')?.textContent.trim();
+    if(!raw||!/^[-+]?\d+(?:\.\d+)?$/.test(raw))throw Error('The saved composite score is unavailable.');
+    const attribution=Array.from(doc.querySelectorAll('a')).some(a=>a.getAttribute('href')==='https://xoomar.com/markets/sentiment/gold'&&a.textContent.includes('Data: XOOMAR'));
+    return {score:Number(raw),source_updated_at_utc:doc.body.dataset.sourceTime,collected_at_utc:doc.body.dataset.observedTime,attribution_valid:attribution};
+  }
+  async function get(path,text=false) {const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return text?r.text():r.json();}
   async function load() {
-    if (loading) return;
-    loading=true;
-    $('refresh').disabled=true;
-    $('refresh-status').textContent='Checking saved files…';
-    render();
-    const [latestResult,statusResult,historyResult]=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true)]);
-    if(latestResult.status==='fulfilled') {
-      try {observation=validate(latestResult.value);refreshError=null;}
-      catch(error) {refreshError=error.message;}
-    } else refreshError='The saved observation could not be loaded.';
-    if(statusResult.status==='fulfilled' && typeof statusResult.value?.ok==='boolean' && stamp(statusResult.value.attempted_at_utc) && (statusResult.value.error==null || typeof statusResult.value.error==='string')) {collection=statusResult.value;statusError=null;}
-    else statusError='The last collection status could not be verified.';
-    if(historyResult.status==='fulfilled') renderHistory(historyResult.value);
-    else {$('history-status').textContent='Saved history could not be refreshed.';}
-    loading=false;
-    refreshedAt=Date.now();
-    $('refresh').disabled=false;
-    $('refresh-status').textContent='Saved files checked at '+UK.format(new Date(refreshedAt))+'.';
-    render();
+    if(loading)return;loading=true;$('refresh').disabled=true;$('refresh-status').textContent='Checking saved files…';
+    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json')]);
+    const [latest,status,history,excerpt,extras]=result;
+    function checkedStatus(result){try{return result.status==='fulfilled'?M.validateStatus(result.value):null;}catch{return null;}}
+    const polyStatus=checkedStatus(status),extraStatus=checkedStatus(extras);
+    if(history.status==='fulfilled'){try{const parsed=M.records(history.value);rows=parsed.rows;historyInvalid=parsed.invalid;historyError=null;}catch{historyError='History refresh failed; the prior loaded records remain visible.';}}
+    else historyError='History refresh failed; comparisons use only previously validated records.';
+    try {
+      if(latest.status!=='fulfilled')throw Error('Saved Polymarket data could not be loaded.');
+      const source=M.polymarket(latest.value,polyStatus,rows);
+      sources.set('polymarket',source);refreshErrors.delete('polymarket');
+      if(!polyStatus)refreshErrors.set('polymarket','Collection status could not be verified.');
+      if(historyError)source.quality.push(historyError);
+    } catch(e){refreshErrors.set('polymarket',e.message);}
+    try {
+      if(excerpt.status!=='fulfilled')throw Error('Saved XOOMAR excerpt could not be loaded.');
+      const source=M.xoomar(extractExcerpt(excerpt.value),extraStatus);
+      sources.set('xoomar',source);refreshErrors.delete('xoomar');
+      if(!extraStatus)refreshErrors.set('xoomar','Collection status could not be verified.');
+      const frame=cards.get('xoomar').excerptFrame,key=source.collected_at_utc;
+      if(frame.dataset.observation!==key){frame.dataset.observation=key;frame.src='./data/xoomar.html?v='+encodeURIComponent(key);}
+    } catch(e){refreshErrors.set('xoomar',e.message);}
+    lastChecked=Date.now();loading=false;$('refresh').disabled=false;$('refresh-status').textContent='Saved files checked '+UK.format(new Date(lastChecked))+' UK. This is not a source update time.';
+    render();renderHistory();
   }
+  M.CATALOG.forEach(d=>createCard(sources.get(d.id)));render();
   $('refresh').addEventListener('click',load);
-  setInterval(render,60*1000);
-  document.addEventListener('visibilitychange',() => {if(!document.hidden){render();if(Date.now()-refreshedAt>60*1000)load();}});
+  setInterval(render,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(Date.now()-lastChecked>60000)load();}});
   load();
 })();
