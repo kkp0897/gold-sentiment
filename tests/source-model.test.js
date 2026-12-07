@@ -8,9 +8,9 @@ const root=path.resolve(__dirname,'..');
 const schema=JSON.parse(fs.readFileSync(path.join(root,'source-schema.json'),'utf8'));
 function record(changes={}) {return {schema_version:2,source:'Polymarket',series_id:'11307',series_slug:'gold-daily-up-or-down',event_id:'event-1',market_id:'market-1',observation_id:'obs-2',market_date:'2026-12-07',market_slug:'xauusd-up-or-down-on-december-7-2026',market_url:'https://polymarket.com/event/xauusd-up-or-down-on-december-7-2026',retrieved_at_utc:'2026-12-05T16:00:00Z',ends_at_utc:'2026-12-07T22:00:00Z',source_updated_at_utc:'2026-12-05T15:59:00Z',up:.44,down:.56,volume_usd:null,liquidity_usd:null,flags:[],...changes};}
 function excerpt(changes={}){return {score:-.2,source_updated_at_utc:'2026-12-05T15:59:00Z',collected_at_utc:'2026-12-05T16:00:00Z',attribution_valid:true,...changes};}
-test('the five audited sources share all required schema fields',()=>{
-  assert.deepEqual(M.CATALOG.map(s=>s.id),['polymarket','dukascopy','xoomar','tradingview','tradersentiments']);
-  const sources=[M.polymarket(record()),M.xoomar(excerpt()),M.create('tradingview'),M.create('tradersentiments'),M.create('dukascopy')];
+test('the six audited sources share all required schema fields',()=>{
+  assert.deepEqual(M.CATALOG.map(s=>s.id),['polymarket','myfxbook','dukascopy','xoomar','tradingview','tradersentiments']);
+  const sources=[M.polymarket(record()),M.xoomar(excerpt()),M.create('tradingview'),M.create('tradersentiments'),M.create('dukascopy'),M.create('myfxbook')];
   for(const s of sources){M.validate(s);for(const field of schema.required)assert.ok(Object.hasOwn(s,field),s.id+' '+field);for(const metric of Object.values(s.percentages))for(const field of schema.$defs.percentage.required)assert.ok(Object.hasOwn(metric,field),s.id+' metric '+field);}
   assert.ok(M.TYPES.includes('survey'));assert.ok(!sources.some(s=>s.type==='survey'));
 });
@@ -81,3 +81,9 @@ test('verified snapshots preserve exact values, original times and missing chang
 test('technical counts are retained as counts and never converted into percentages',()=>{const s=M.snapshot(snapshots.find(d=>d.id==='tradingview'));assert.deepEqual(s.native_reading.counts,{buy:8,neutral:10,sell:8});for(const m of Object.values(s.percentages))assert.equal(m.value,null);});
 test('invalid positioning values and synthetic source times are rejected',()=>{const d=snapshots.find(d=>d.id==='dukascopy');for(const change of [{bullish:null},{bullish:'71.89'},{bearish:10},{source_updated_at_utc:d.observed_at_utc},{observed_at_utc:'today'}])assert.throws(()=>M.snapshot({...d,...change}));});
 test('audit snapshots age from observation time without changing the stored timestamp',()=>{const s=M.snapshot(snapshots[0]),time=s.collected_at_utc;assert.equal(M.health(s,Date.parse(time)+31*3600000).state,'stale');assert.equal(s.collected_at_utc,time);});
+
+const myfxbook=JSON.parse(fs.readFileSync(path.join(root,'data/myfxbook-snapshot.json'),'utf8'));
+test('Myfxbook promoted snapshot retains real values, timestamp and unknown fields',()=>{const s=M.snapshot(myfxbook);assert.equal(s.percentages.bullish.value,myfxbook.bullish);assert.equal(s.percentages.bearish.value,myfxbook.bearish);assert.equal(s.collected_at_utc,myfxbook.observed_at_utc);assert.equal(s.source_updated_at_utc,null);assert.equal(s.percentages.neutral.value,null);assert.equal(s.percentages.bullish.change_pp,null);assert.equal(s.original.path,'./data/myfxbook-snapshot.json');assert.match(s.availability.detail,/Not an automated feed/);});
+test('Myfxbook snapshot rejects missing provenance, source substitution and relabeling',()=>{for(const change of [{provenance:null},{source_url:'https://example.invalid/'},{bullish_label:'Up'},{source_updated_at_utc:myfxbook.observed_at_utc},{bullish:null}])assert.throws(()=>M.snapshot({...myfxbook,...change}));});
+test('Myfxbook public excerpt contains only whitelisted noncredential fields',()=>{assert.deepEqual(Object.keys(myfxbook).sort(),['id','instrument','observed_at_utc','source_updated_at_utc','source_url','method','provenance','bullish','bearish','bullish_label','bearish_label'].sort());});
+test('Myfxbook observation ages without silently refreshing or changing the original',()=>{const before=JSON.stringify(myfxbook),s=M.snapshot(myfxbook);assert.equal(M.health(s,Date.parse(myfxbook.observed_at_utc)+31*3600000).state,'stale');assert.equal(JSON.stringify(myfxbook),before);});

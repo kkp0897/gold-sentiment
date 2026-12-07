@@ -86,3 +86,10 @@ The shared model now includes verified_snapshot provenance, strictly validates p
 ## Approved native-unit colour treatment (v1.1.0)
 
 TradingView count segments use original counts divided by their total solely to allocate bar width, with count labels and no percentage outputs. An all-zero count set has no bar. XOOMAR's score marker uses (score + 1) / 2 to locate the reading on the explicitly labelled −1 to +1 axis; missing scores have no marker. Negative, zero and positive scores use bearish, neutral and bullish colours respectively. This presentation change does not change source values or collection.
+
+
+## v3.0 Myfxbook integration
+
+The isolated authenticated test passed on 7 December 2026 and its temporary session was revoked. The approved public promotion contains only the Long/Short figures, original observation time, provider URL, source labels and verified API-test provenance in a separate allowlisted file. The private lab remains independent and retains both original selected gold observations. Myfxbook is displayed as Lab test snapshot and becomes stale with age; workflow or page reload must never change its timestamp. No API login, credentials or Myfxbook scheduled collection were added to the public repository.
+
+The official API documents personal-data access, free software guidance, a free community-outlook quota and IP-bound sessions. This implementation is a bounded attributed personal-research figure rather than a mirrored API feed or bulk republication. No general commercial redistribution licence is asserted. Source delay and denominator remain unverified; public Details states these limits. Existing five source observations and all raw histories remain in their original files.

@@ -2,12 +2,13 @@
 
 [Public dashboard](https://kkp0897.github.io/gold-sentiment/)
 
-Five audited sources use one compact, mobile-friendly list. Only genuine positioning/probability percentages receive green/red bars. TradingView retains indicator counts and its rating; XOOMAR retains its original score. There is no combined score.
+Six audited sources use one compact, mobile-friendly list. Only genuine positioning/probability percentages receive green/red bars. TradingView retains indicator counts and its rating; XOOMAR retains its original score. There is no combined score.
 
 | Source | Measurement | Update method |
 | --- | --- | --- |
 | Polymarket | Daily Up/Down contract prices | Existing Gamma/CLOB collector and timestamped history |
 | Trader Sentiments | Buy/Sell positioning | Manually verified 6 December 2026 audit snapshot |
+| Myfxbook | Provider-defined XAUUSD Long/Short percentages | Fixed authenticated API-test snapshot, 7 December 2026 |
 | Dukascopy | SWFX XAU/USD Long/Short positioning | Manually verified 6 December 2026 audit snapshot |
 | TradingView | OANDA:XAUUSD daily technical rating/counts | Manually verified 6 December 2026 audit snapshot |
 | XOOMAR | Gold composite score, −1 to +1 | Existing attributed-excerpt collector |
@@ -29,3 +30,9 @@ Original `latest.json`, `history.jsonl`, `history.csv`, status files and XOOMAR 
 The common model is documented in `source-schema.json`. `SOURCE_AUDIT.md` retains the development audit, with the latest section superseding earlier presentation descriptions.
 
 Provider references: [Polymarket API](https://docs.polymarket.com/getting-started/api), [XOOMAR terms](https://xoomar.com/terms), [TradingView widget data FAQ](https://www.tradingview.com/widget-docs/faq/data/), [Trader Sentiments](https://tradersentiments.com/widget/forex-sentiment), [Dukascopy SWFX](https://www.dukascopy.com/swiss/english/marketwatch/sentiment/).
+
+## Controlled v3.0 — Myfxbook addition
+
+The user approved adding the independently verified Myfxbook test reading to the v2.0 presentation and preserving the result as v3.0. `data/myfxbook-snapshot.json` contains only the two positioning percentages, original retrieval timestamp, provider URL, labels and test provenance. The private lab retains the full selected gold rows and two original observations. No login code, session, password, account email or raw API response is included in the public package.
+
+This is a small attributed personal-research observation, not an API mirror, historical redistribution service or representation of continuous live access. Myfxbook is not part of scheduled collection. Source update time, API delay and precise percentage denominator remain unverified and are identified in Details. Source attribution links to the original Myfxbook gold page. Myfxbook may overlap with Trader Sentiments; no combined score is calculated. The v2.0 tag/release is unchanged. Production automation still consists of the existing Polymarket and XOOMAR collectors.

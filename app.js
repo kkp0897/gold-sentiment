@@ -120,8 +120,8 @@
     r.link.href=s.url;
     if(s.mode==='verified_snapshot'){
       const expired=['stale','invalid_time'].includes(health.state);
-      r.status.textContent=errors?'Refresh unverified':expired?labels[health.state]+' snapshot':'Audit snapshot';r.status.dataset.tone='warning';
-      r.updated.textContent='Observed '+compactUK.format(new Date(s.collected_at_utc))+' UK';
+      r.status.textContent=errors?'Refresh unverified':expired?labels[health.state]+' snapshot':s.id==='myfxbook'?'Lab test snapshot':'Audit snapshot';r.status.dataset.tone='warning';
+      r.updated.textContent=(s.id==='myfxbook'?'Collected ':'Observed ')+compactUK.format(new Date(s.collected_at_utc))+' UK';
       r.horizon.textContent=s.horizon;r.availability.textContent=s.availability.detail;
       r.card.querySelector('.summary-heading').classList.remove('native-heading');
       r.compactBull.hidden=false;r.compactBear.hidden=false;r.bar.hidden=false;
@@ -139,8 +139,8 @@
       }else{
         r.type.textContent='Trader positioning · '+s.percentages.bullish.source_label+' / '+s.percentages.bearish.source_label;
       }
-      detail(r.meta,'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
-      r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent='Verified manual snapshot; not an automated feed';});
+      detail(r.meta,s.id==='myfxbook'?'API test collected (UK)':'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
+      r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent=s.id==='myfxbook'?'Verified API-test snapshot; not an automated feed':'Verified manual snapshot; not an automated feed';});
     }
     if(s.mode==='excerpt'){
       r.type.textContent='Composite score · native −1 to +1 scale';
@@ -184,8 +184,9 @@
   async function get(path,text=false) {const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return text?r.text():r.json();}
   async function load() {
     if(loading)return;loading=true;$('refresh').disabled=true;$('refresh-status').textContent='Checking saved files…';
-    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json'),get('./data/verified-snapshots.json')]);
-    const [latest,status,history,excerpt,extras,snapshots]=result;
+    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json'),get('./data/verified-snapshots.json'),get('./data/myfxbook-snapshot.json')]);
+    const [latest,status,history,excerpt,extras,snapshots,myfxbook]=result;
+    try{if(myfxbook.status!=='fulfilled'||myfxbook.value.id!=='myfxbook')throw Error('Myfxbook snapshot could not be verified.');sources.set('myfxbook',M.snapshot(myfxbook.value));refreshErrors.delete('myfxbook');}catch(e){refreshErrors.set('myfxbook',e.message);}
     if(snapshots.status==='fulfilled'&&snapshots.value.schema_version===1&&Array.isArray(snapshots.value.observations)){for(const d of snapshots.value.observations){try{sources.set(d.id,M.snapshot(d));refreshErrors.delete(d.id);}catch(e){if(sources.has(d.id))refreshErrors.set(d.id,e.message);}}}else{for(const id of ['tradersentiments','dukascopy','tradingview'])refreshErrors.set(id,'Snapshot file could not be verified.');}
     function checkedStatus(result){try{return result.status==='fulfilled'?M.validateStatus(result.value):null;}catch{return null;}}
     const polyStatus=checkedStatus(status),extraStatus=checkedStatus(extras);
@@ -209,7 +210,7 @@
     lastChecked=Date.now();loading=false;$('refresh').disabled=false;$('refresh-status').textContent='Saved files checked '+UK.format(new Date(lastChecked))+' UK. This is not a source update time.';
     render();renderHistory();
   }
-  ['polymarket','tradersentiments','dukascopy','tradingview','xoomar'].forEach(id=>createCard(sources.get(id)));render();
+  ['polymarket','tradersentiments','myfxbook','dukascopy','tradingview','xoomar'].forEach(id=>createCard(sources.get(id)));render();
   $('refresh').addEventListener('click',load);
   setInterval(render,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(Date.now()-lastChecked>60000)load();}});

@@ -34,3 +34,10 @@ To recover the presentation later, restore the presentation files from `v1.0.0` 
 ## Approved v1.1.0 amendment — 6 December 2026
 
 The user approved the two-row colour preview and requested implementation. TradingView now shows green/grey/red segments proportional to its actual Buy/Neutral/Sell indicator counts, explicitly labelled as counts rather than percentages. Its native rating is grey for Neutral, green for Buy and red for Sell. XOOMAR shows its native score and direction in the matching colour, with a white marker on a labelled −1 bearish / 0 neutral / +1 bullish scale. The marker maps the original score to the scale; it is not a probability conversion. No collector, snapshot timestamp or history format changes. The annotated `v1.0.0` baseline remains unchanged; `v1.1.0` records this approved visual amendment.
+
+
+## Approved v3.0 amendment — 7 December 2026
+
+The user requested Myfxbook be added in the approved v2.0 layout and the result preserved as v3.0. The six-row order is Polymarket, Trader Sentiments, Myfxbook, Dukascopy, TradingView, XOOMAR. Existing native-unit colour bars and XOOMAR score marker are retained.
+
+The promoted Myfxbook observation is 56% Long / 44% Short, retrieved at 2026-12-07T17:13:48.101423Z in the independent private lab after two successful real API observations; provider logout was confirmed. It is explicitly a fixed Lab test snapshot, not a scheduled feed. Its original time is preserved, source update time is unknown and existing stale-data checks apply. Only a whitelisted attribution/provenance excerpt is public; full lab records and credentials are not copied. v2.0 remains immutable. Recover presentation files from the desired release without overwriting newer observation history.

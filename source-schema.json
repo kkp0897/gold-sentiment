@@ -30,6 +30,7 @@
     "id": {
       "enum": [
         "polymarket",
+        "myfxbook",
         "dukascopy",
         "xoomar",
         "tradingview",
