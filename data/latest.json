@@ -12,45 +12,42 @@
   "market_slug": "xauusd-up-or-down-on-december-7-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-7-2026",
   "ends_at_utc": "2026-12-07T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-07T10:09:04.760773Z",
-  "retrieved_at_utc": "2026-12-07T10:09:05.386445Z",
-  "source_updated_at_utc": "2026-12-07T10:08:16.409236Z",
-  "up": 0.4,
-  "down": 0.6,
-  "volume_usd": 999.946878,
-  "liquidity_usd": 925.272,
+  "observation_started_at_utc": "2026-12-07T17:25:20.773260Z",
+  "retrieved_at_utc": "2026-12-07T17:25:21.405305Z",
+  "source_updated_at_utc": "2026-12-07T17:24:31.128061Z",
+  "up": 0.08,
+  "down": 0.92,
+  "volume_usd": 1583.630337,
+  "liquidity_usd": 1283.8772,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239360",
-      "timestamp_utc": "2026-12-07T10:09:05.066000Z",
-      "hash": "8c04085de8aa0269f5d574b40369765dd71f053a",
-      "best_bid": 0.36,
-      "best_ask": 0.42,
+      "timestamp_utc": "2026-12-07T17:25:17.768000Z",
+      "hash": "81c009fe12979b62b13b6ed3048f940132e282ad",
+      "best_bid": 0.05,
+      "best_ask": 0.11,
       "spread": 0.06,
-      "last_trade_price": 0.54
+      "last_trade_price": 0.08
     },
     "Down": {
       "token_id": "901185472656148907209583337420377240629080253321071850169114283451204239361",
-      "timestamp_utc": "2026-12-07T10:09:05.066000Z",
-      "hash": "f628b5a58b359f303675cb478ee6fcd28f2f5da1",
-      "best_bid": 0.58,
-      "best_ask": 0.64,
+      "timestamp_utc": "2026-12-07T17:25:17.768000Z",
+      "hash": "6518d2cf65ae099f59c8042415f5144e87f059cd",
+      "best_bid": 0.89,
+      "best_ask": 0.95,
       "spread": 0.06,
-      "last_trade_price": 0.54
+      "last_trade_price": 0.08
     }
   },
   "flags": [
-    "Trading volume is low (under $1,000).",
-    "Liquidity is low (under $1,000).",
-    "Market metadata reports ready=false.",
-    "9am target inferred from workflow creation time; observation uses actual fetch time."
+    "Market metadata reports ready=false."
   ],
-  "trigger": "schedule",
-  "scheduled_for_utc": "2026-12-07T09:00:00.000000Z",
-  "schedule_basis": "inferred_from_run_created_at",
-  "delay_seconds": 4145,
-  "collection_key": "github-run:47797178741",
-  "observation_id": "cecbf519302f779e8feaf5c81e255bfe0f19607c4f1014a61f9b64e54423277c"
+  "trigger": "push",
+  "scheduled_for_utc": null,
+  "schedule_basis": null,
+  "delay_seconds": null,
+  "collection_key": "github-run:47878524438",
+  "observation_id": "9e8ccd53a99b2d387e540d0d0ab6d72b7dd6c34e19c3edfc8758a78d5c8e1ebf"
 }
