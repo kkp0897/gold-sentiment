@@ -41,3 +41,8 @@ The user approved the two-row colour preview and requested implementation. Tradi
 The user requested Myfxbook be added in the approved v2.0 layout and the result preserved as v3.0. The six-row order is Polymarket, Trader Sentiments, Myfxbook, Dukascopy, TradingView, XOOMAR. Existing native-unit colour bars and XOOMAR score marker are retained.
 
 The promoted Myfxbook observation is 56% Long / 44% Short, retrieved at 2026-12-07T17:13:48.101423Z in the independent private lab after two successful real API observations; provider logout was confirmed. It is explicitly a fixed Lab test snapshot, not a scheduled feed. Its original time is preserved, source update time is unknown and existing stale-data checks apply. Only a whitelisted attribution/provenance excerpt is public; full lab records and credentials are not copied. v2.0 remains immutable. Recover presentation files from the desired release without overwriting newer observation history.
+
+
+## Approved v4.0 amendment — 8 December 2026
+
+The user approved the compact independent Kitco lab presentation and asked to put it into action. Kitco contributes two separate weekly-survey rows (analyst and retail), representing one additional provider. Both preserve original published percentages, neutral values, sample sizes and publication/verification metadata. Bars show original vote counts. The survey is fixed, not automatically collected. v3.0 and all earlier release tags remain immutable. Preserve newer historical records when restoring presentation files.

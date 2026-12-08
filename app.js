@@ -118,7 +118,7 @@
     r.warnings.hidden=!flags.length;r.warnings.replaceChildren();
     if(flags.length){r.warnings.append(el('strong',null,'Data quality'));const list=el('ul');for(const text of new Set(flags))list.append(el('li',null,text));r.warnings.append(list);}
     r.link.href=s.url;
-    if(s.mode==='verified_snapshot'){
+    if(s.mode==='verified_snapshot'&&!s.native_survey){
       const expired=['stale','invalid_time'].includes(health.state);
       r.status.textContent=errors?'Refresh unverified':expired?labels[health.state]+' snapshot':s.id==='myfxbook'?'Lab test snapshot':'Audit snapshot';r.status.dataset.tone='warning';
       r.updated.textContent=(s.id==='myfxbook'?'Collected ':'Observed ')+compactUK.format(new Date(s.collected_at_utc))+' UK';
@@ -141,6 +141,23 @@
       }
       detail(r.meta,s.id==='myfxbook'?'API test collected (UK)':'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
       r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent=s.id==='myfxbook'?'Verified API-test snapshot; not an automated feed':'Verified manual snapshot; not an automated feed';});
+    }
+    if(s.native_survey){
+      const n=s.native_survey,expired=health.state==='stale';
+      r.status.textContent=errors?'Refresh unverified':health.state==='invalid_time'?'Check timestamps':expired?'Older weekly survey':'Verified weekly snapshot';
+      r.status.dataset.tone=expired||errors?'warning':'';
+      r.updated.textContent='Published '+compactUK.format(new Date(n.published_at_utc))+' UK';
+      r.type.textContent='Kitco '+(s.id==='kitco_wall_street'?'analyst survey · Wall Street':'retail poll · Main Street')+' · week ahead';
+      r.horizon.textContent=s.horizon;
+      r.bar.hidden=!n.segments;r.bar.dataset.available=String(!!n.segments);r.bar.append(r.segments.bullish,r.segments.neutral,r.segments.bearish);r.bar.title='Widths represent original vote counts. Published percentages are unchanged.';
+      r.bar.setAttribute('aria-label',n.segments?n.segments.map(v=>v.count+' '+v.key+' votes').join(', '):'Vote counts incomplete; no bar is inferred.');
+      for(const [key,node] of Object.entries(r.segments)){const segment=n.segments?.find(v=>v.key===key);node.hidden=!segment;node.style.width=segment?segment.width+'%':'0%';}
+      let sample=r.card.querySelector('.survey-sample');if(!sample){sample=el('div','survey-sample');r.card.insertBefore(sample,r.type);}
+      sample.replaceChildren(el('strong','neutral',(s.percentages.neutral.value===null?'—':pct.format(s.percentages.neutral.value)+'%')+' Neutral'),el('span',null,n.sample_size+(s.id==='kitco_wall_street'?' analysts':' retail votes')));
+      detail(r.meta,'Survey population',n.population);detail(r.meta,'Sample size',n.sample_size);detail(r.meta,'Published (UK)',uk(n.published_at_utc));detail(r.meta,'Article modified (UK)',uk(n.modified_at_utc));detail(r.meta,'Verified (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected · fixed weekly observation');
+      for(const key of ['bullish','bearish','neutral'])detail(r.meta,key+' votes',n.counts[key]===null?'Not supplied':n.counts[key]);
+      r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent='Verified weekly survey; not an automated feed';});
+      let note=r.native.querySelector('.survey-rounding');if(!note){note=el('p','secondary survey-rounding');r.native.append(note);}const metrics=Object.values(s.percentages).map(m=>m.value);note.textContent=metrics.every(v=>v!==null)?'Published percentages total '+metrics.reduce((a,b)=>a+b,0)+'% due to rounding. Values are unchanged; bars use original vote counts.':'Missing source percentages are not inferred from the other figures.';
     }
     if(s.mode==='excerpt'){
       r.type.textContent='Composite score · native −1 to +1 scale';
@@ -184,8 +201,9 @@
   async function get(path,text=false) {const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return text?r.text():r.json();}
   async function load() {
     if(loading)return;loading=true;$('refresh').disabled=true;$('refresh-status').textContent='Checking saved files…';
-    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json'),get('./data/verified-snapshots.json'),get('./data/myfxbook-snapshot.json')]);
-    const [latest,status,history,excerpt,extras,snapshots,myfxbook]=result;
+    const result=await Promise.allSettled([get('./data/latest.json'),get('./data/status.json'),get('./data/history.jsonl',true),get('./data/xoomar.html',true),get('./data/xoomar-status.json'),get('./data/verified-snapshots.json'),get('./data/myfxbook-snapshot.json'),get('./data/kitco-survey.json')]);
+    const [latest,status,history,excerpt,extras,snapshots,myfxbook,kitco]=result;
+    try{if(kitco.status!=='fulfilled')throw Error('Kitco survey could not be verified.');const analysts=M.survey(kitco.value,'wall_street'),retail=M.survey(kitco.value,'main_street');sources.set(analysts.id,analysts);sources.set(retail.id,retail);refreshErrors.delete(analysts.id);refreshErrors.delete(retail.id);}catch(e){for(const id of ['kitco_wall_street','kitco_main_street'])refreshErrors.set(id,e.message);}
     try{if(myfxbook.status!=='fulfilled'||myfxbook.value.id!=='myfxbook')throw Error('Myfxbook snapshot could not be verified.');sources.set('myfxbook',M.snapshot(myfxbook.value));refreshErrors.delete('myfxbook');}catch(e){refreshErrors.set('myfxbook',e.message);}
     if(snapshots.status==='fulfilled'&&snapshots.value.schema_version===1&&Array.isArray(snapshots.value.observations)){for(const d of snapshots.value.observations){try{sources.set(d.id,M.snapshot(d));refreshErrors.delete(d.id);}catch(e){if(sources.has(d.id))refreshErrors.set(d.id,e.message);}}}else{for(const id of ['tradersentiments','dukascopy','tradingview'])refreshErrors.set(id,'Snapshot file could not be verified.');}
     function checkedStatus(result){try{return result.status==='fulfilled'?M.validateStatus(result.value):null;}catch{return null;}}
@@ -210,7 +228,7 @@
     lastChecked=Date.now();loading=false;$('refresh').disabled=false;$('refresh-status').textContent='Saved files checked '+UK.format(new Date(lastChecked))+' UK. This is not a source update time.';
     render();renderHistory();
   }
-  ['polymarket','tradersentiments','myfxbook','dukascopy','tradingview','xoomar'].forEach(id=>createCard(sources.get(id)));render();
+  ['polymarket','tradersentiments','myfxbook','dukascopy','kitco_wall_street','kitco_main_street','tradingview','xoomar'].forEach(id=>createCard(sources.get(id)));render();
   $('refresh').addEventListener('click',load);
   setInterval(render,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(Date.now()-lastChecked>60000)load();}});

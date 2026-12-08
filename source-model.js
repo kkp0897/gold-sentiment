@@ -1,13 +1,15 @@
 /* Common source model. Adapters read original inputs without rewriting them. */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module==='object'&&module.exports?require('./kitco-survey.js'):root.KitcoSurvey);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.SentimentModel = api;
-})(globalThis, function () {
+})(globalThis, function (Kitco) {
   'use strict';
   const TYPES = ['prediction_probability','trader_positioning','survey','technical_rating','composite_indicator'];
   const CATALOG = [
     {id:'polymarket',name:'Polymarket',type:'prediction_probability',type_label:'Prediction probability',mode:'archived',horizon:'Daily close-to-close contract',url:'https://polymarket.com/finance/daily/gold',original_path:'./data/latest.json',percentage_note:'Up and Down contract prices × 100. Neutral is not an outcome; it is not inferred from the other prices.',history_note:'Timestamped original observations are available.',time_note:'Source updated is market metadata updatedAt, not a guaranteed price/trade time.'},
+    {id:'kitco_wall_street',provider_id:'kitco',name:'Kitco analysts',type:'survey',type_label:'Weekly survey',mode:'verified_snapshot',horizon:'Week ahead, as stated by the original survey',url:'https://www.kitco.com/news/article/2026-12-04/wall-street-abandons-bearish-bias-after-gold-flirts-3800-main-street',original_path:'./data/kitco-survey.json',percentage_note:'Original published bullish, bearish and neutral percentages. Rounded totals may differ from 100; bar widths show original vote counts.',history_note:'One verified weekly survey; no prior comparable stored survey.',time_note:'Publication time and verification time are distinct. Article modification does not mean new survey votes.',overlap_note:'Kitco is one provider with two separate survey populations. These are weekly opinions, not trader positioning or market-implied probabilities.'},
+    {id:'kitco_main_street',provider_id:'kitco',name:'Kitco retail',type:'survey',type_label:'Weekly survey',mode:'verified_snapshot',horizon:'Week ahead, as stated by the original survey',url:'https://www.kitco.com/news/article/2026-12-04/wall-street-abandons-bearish-bias-after-gold-flirts-3800-main-street',original_path:'./data/kitco-survey.json',percentage_note:'Original published bullish, bearish and neutral percentages. Rounded totals may differ from 100; bar widths show original vote counts.',history_note:'One verified weekly survey; no prior comparable stored survey.',time_note:'Publication time and verification time are distinct. Article modification does not mean new survey votes.',overlap_note:'Kitco is one provider with two separate survey populations. These are weekly opinions, not trader positioning or market-implied probabilities.'},
     {id:'myfxbook',name:'Myfxbook',type:'trader_positioning',type_label:'Trader positioning',mode:'verified_snapshot',horizon:'Provider positioning snapshot at the verified API test',url:'https://www.myfxbook.com/community/outlook/XAUUSD',original_path:'./data/myfxbook-snapshot.json',percentage_note:'Original API Long/Short percentages. Exact positioning denominator remains unverified; no neutral share is supplied.',history_note:'One promoted API-test snapshot; two original observations remain in the private lab.',time_note:'Actual API retrieval time is shown. Underlying source update time and feed delay are unverified.',overlap_note:'Myfxbook may be included in Trader Sentiments. Do not count it as independent evidence from that aggregate.'},
     {id:'dukascopy',name:'Dukascopy',type:'trader_positioning',type_label:'Trader positioning',mode:'widget',horizon:'Current SWFX open positioning at observation time',url:'https://www.dukascopy.com/swiss/english/marketwatch/sentiment/',original_path:null,percentage_note:'Original Long/Short percentages from the audited XAU/USD row.',history_note:'One manually verified audit snapshot; no automated positioning history.',time_note:'Source update time is not verified. Observation time is not the underlying update time.',overlap_note:'Dukascopy may overlap with the Trader Sentiments aggregate; do not combine them as independent samples.'},
     {id:'xoomar',name:'XOOMAR',type:'composite_indicator',type_label:'Composite indicator',mode:'excerpt',horizon:'Mixed news and positioning input horizons',url:'https://xoomar.com/markets/sentiment/gold',original_path:'./data/xoomar.html',percentage_note:'This source supplies a score from −1 to +1, not bullish/bearish/neutral percentages.',history_note:'Latest attributed excerpt only; no numeric score history is collected.',time_note:'Component ages differ. A recomputed composite does not refresh weekly COT data.'},
@@ -89,6 +91,16 @@
     if(d.id==='myfxbook'){s.availability.detail='Verified authenticated API-test snapshot. Not an automated feed. Source update time, delay and exact positioning denominator remain unverified.';s.history_note='One promoted snapshot; original test history stays in the private lab. No scheduled refresh.';}
     return validate(s);
   }
+  function survey(record,populationId) {
+    const d=Kitco.validate(record),p=d.populations.find(p=>p.id===populationId);
+    if(!p)throw Error('Unknown Kitco population.');
+    const s=create('kitco_'+p.id);s.collected_at_utc=d.verified_at_utc;
+    s.original={path:'./data/kitco-survey.json',observation_id:s.id+':'+d.published_at_original,record:d};
+    s.availability={state:'saved',detail:'Verified fixed weekly survey. No automatic collection or live positioning feed.'};
+    for(const key of ['bullish','bearish','neutral'])s.percentages[key]={...metric(p.published_percentages[key]===null?'Not supplied by the original survey.':null),value:p.published_percentages[key],source_label:key[0].toUpperCase()+key.slice(1),change_reason:'No previous comparable weekly survey is stored.'};
+    s.native_survey={population:p.label,sample_size:p.sample_size,counts:{...p.counts},segments:Kitco.segments(p),published_at_utc:new Date(d.published_at_original).toISOString(),modified_at_utc:new Date(d.article_modified_at_original).toISOString()};
+    return validate(s);
+  }
   function unavailable(id,error) {const s=create(id);s.availability.detail=error||s.availability.detail;return s;}
   function barLayout(percentages) {
     const segments=['bullish','bearish','neutral'].map(key=>({key,value:percentages[key]?.value??null}));
@@ -109,11 +121,11 @@
     const observedTimes=[source.collected_at_utc,source.source_updated_at_utc].filter(stamp);
     const times=[...observedTimes,...Object.values(source.original.record?.orderbooks||{}).map(b=>b?.timestamp_utc)].filter(stamp);
     if(times.some(t=>Date.parse(t)>now+300000)){state='invalid_time';flags.push('A source or collection timestamp is in the future. Check the record and device clock.');}
-    else if(observedTimes.some(t=>now-Date.parse(t)>30*3600000)){if(state!=='collection_failed')state='stale';flags.push('Source or collection timestamp is more than 30 hours old.');}
+    else if(source.native_survey?now-Date.parse(source.native_survey.published_at_utc)>8*86400000:observedTimes.some(t=>now-Date.parse(t)>30*3600000)){if(state!=='collection_failed')state='stale';flags.push(source.native_survey?'Weekly survey publication is more than eight days old.':'Source or collection timestamp is more than 30 hours old.');}
     if(source.market&&now>=Date.parse(source.market.ends_at_utc)){if(!['collection_failed','invalid_time'].includes(state))state='ended';flags.push('This daily contract has ended. Its saved prices are retained.');}
     const d=source.original.record;
     if(d&&source.id==='polymarket'){for(const name of ['Up','Down']){const b=d.orderbooks?.[name];if(!b||!stamp(b.timestamp_utc))flags.push(name+' order-book timestamp is unavailable.');else if(now-Date.parse(b.timestamp_utc)>3600000)flags.push(name+' order book is over one hour old.');}}
     return {state,flags:[...new Set(flags)]};
   }
-  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,snapshot,barLayout,validate,health};
+  return {CATALOG,TYPES,create,finite,stamp,validRecord,records,validateStatus,polymarket,xoomar,unavailable,snapshot,survey,barLayout,validate,health};
 });

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "source": "Kitco News",
+  "instrument": "Gold / XAUUSD",
+  "measurement": "Weekly expectations survey, not trader positioning",
+  "source_url": "https://www.kitco.com/news/article/2026-12-04/wall-street-abandons-bearish-bias-after-gold-flirts-3800-main-street",
+  "published_at_original": "2026-12-04T17:51:53-05:00",
+  "article_modified_at_original": "2026-12-04T17:56:19-05:00",
+  "verified_at_utc": "2026-12-08T15:02:54Z",
+  "verification_method": "Manual review of the original Kitco article and its publication metadata",
+  "forecast_period_source_label": "Week ahead",
+  "forecast_period_dates": null,
+  "automatic_collection": false,
+  "populations": [
+    {
+      "id": "wall_street",
+      "label": "Wall Street",
+      "type": "Analyst survey",
+      "sample_size": 11,
+      "counts": {"bullish": 5, "bearish": 2, "neutral": 4},
+      "published_percentages": {"bullish": 45, "bearish": 18, "neutral": 36}
+    },
+    {
+      "id": "main_street",
+      "label": "Main Street",
+      "type": "Retail online poll",
+      "sample_size": 130,
+      "counts": {"bullish": 67, "bearish": 40, "neutral": 23},
+      "published_percentages": {"bullish": 52, "bearish": 31, "neutral": 18}
+    }
+  ]
+}

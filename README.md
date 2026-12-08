@@ -2,7 +2,7 @@
 
 [Public dashboard](https://kkp0897.github.io/gold-sentiment/)
 
-Six audited sources use one compact, mobile-friendly list. Only genuine positioning/probability percentages receive green/red bars. TradingView retains indicator counts and its rating; XOOMAR retains its original score. There is no combined score.
+Seven audited providers appear in eight separate rows in one compact, mobile-friendly list. Only genuine positioning/probability percentages receive green/red bars. TradingView retains indicator counts and its rating; XOOMAR retains its original score. There is no combined score.
 
 | Source | Measurement | Update method |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Six audited sources use one compact, mobile-friendly list. Only genuine position
 | Myfxbook | Provider-defined XAUUSD Long/Short percentages | Fixed authenticated API-test snapshot, 7 December 2026 |
 | Dukascopy | SWFX XAU/USD Long/Short positioning | Manually verified 6 December 2026 audit snapshot |
 | TradingView | OANDA:XAUUSD daily technical rating/counts | Manually verified 6 December 2026 audit snapshot |
+| Kitco analysts / retail | Separate weekly bullish/bearish/neutral survey populations | Fixed verified article snapshot, published 4 December 2026 |
 | XOOMAR | Gold composite score, −1 to +1 | Existing attributed-excerpt collector |
 
 ## Snapshot provenance and limitations
@@ -36,3 +37,9 @@ Provider references: [Polymarket API](https://docs.polymarket.com/getting-starte
 The user approved adding the independently verified Myfxbook test reading to the v2.0 presentation and preserving the result as v3.0. `data/myfxbook-snapshot.json` contains only the two positioning percentages, original retrieval timestamp, provider URL, labels and test provenance. The private lab retains the full selected gold rows and two original observations. No login code, session, password, account email or raw API response is included in the public package.
 
 This is a small attributed personal-research observation, not an API mirror, historical redistribution service or representation of continuous live access. Myfxbook is not part of scheduled collection. Source update time, API delay and precise percentage denominator remain unverified and are identified in Details. Source attribution links to the original Myfxbook gold page. Myfxbook may overlap with Trader Sentiments; no combined score is calculated. The v2.0 tag/release is unchanged. Production automation still consists of the existing Polymarket and XOOMAR collectors.
+
+## Controlled v4.0 — Kitco survey addition
+
+The user approved the independent Kitco lab presentation and requested it be put into action. v4.0 adds two Kitco rows while preserving the v3.0 layout and earlier immutable releases. Both populations belong to one provider: 11 Wall Street analysts and 130 Main Street online votes. Source publication/verification times, sample sizes, neutral values and weekly horizons are visible or expandable. These are fixed verified observations, not live positioning or scheduled Kitco collection.
+
+The original fact record from the private Kitco lab is preserved unchanged as `data/kitco-survey.json`; it contains no article body. Labels keep the published rounded percentages (totals 99% and 101%). Bar widths represent original vote counts, never silently normalized source percentages. Missing percentages stay null, missing counts suppress bars and weekly age warnings use an eight-day publication-age threshold. The original two automated collectors, credentials boundary and raw histories are unchanged. Source: [Kitco original survey](https://www.kitco.com/news/article/2026-12-04/wall-street-abandons-bearish-bias-after-gold-flirts-3800-main-street).

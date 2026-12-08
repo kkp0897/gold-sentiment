@@ -30,6 +30,8 @@
     "id": {
       "enum": [
         "polymarket",
+        "kitco_wall_street",
+        "kitco_main_street",
         "myfxbook",
         "dukascopy",
         "xoomar",
