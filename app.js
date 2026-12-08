@@ -120,8 +120,8 @@
     r.link.href=s.url;
     if(s.mode==='verified_snapshot'&&!s.native_survey){
       const expired=['stale','invalid_time'].includes(health.state);
-      r.status.textContent=errors?'Refresh unverified':expired?labels[health.state]+' snapshot':s.id==='myfxbook'?'Lab test snapshot':'Audit snapshot';r.status.dataset.tone='warning';
-      r.updated.textContent=(s.id==='myfxbook'?'Collected ':'Observed ')+compactUK.format(new Date(s.collected_at_utc))+' UK';
+      r.status.textContent=errors?'Refresh unverified':expired?labels[health.state]+' snapshot':s.id==='myfxbook'?(s.original.record?.provenance==='verified_public_page'?'Public snapshot · '+s.original.record.provider_delay_minutes+'m delay':'Lab test snapshot'):'Audit snapshot';r.status.dataset.tone='warning';
+      r.updated.textContent=(s.id==='myfxbook'&&s.original.record?.provenance==='authenticated_api_test'?'Collected ':'Observed ')+compactUK.format(new Date(s.collected_at_utc))+' UK';
       r.horizon.textContent=s.horizon;r.availability.textContent=s.availability.detail;
       r.card.querySelector('.summary-heading').classList.remove('native-heading');
       r.compactBull.hidden=false;r.compactBear.hidden=false;r.bar.hidden=false;
@@ -139,9 +139,11 @@
       }else{
         r.type.textContent='Trader positioning · '+s.percentages.bullish.source_label+' / '+s.percentages.bearish.source_label;
       }
-      detail(r.meta,s.id==='myfxbook'?'API test collected (UK)':'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
-      r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent=s.id==='myfxbook'?'Verified API-test snapshot; not an automated feed':'Verified manual snapshot; not an automated feed';});
+      detail(r.meta,s.id==='myfxbook'&&s.original.record?.provenance==='authenticated_api_test'?'API test collected (UK)':'Snapshot observed (UK)',uk(s.collected_at_utc));detail(r.meta,'Automatic refresh','Not connected; this is a fixed audit observation');
+      r.meta.querySelectorAll('div').forEach(item=>{if(item.querySelector('dt')?.textContent==='Data availability')item.querySelector('dd').textContent=s.id==='myfxbook'?(s.original.record?.provenance==='verified_public_page'?'Verified public-page snapshot; not an automated feed':'Verified API-test snapshot; not an automated feed'):'Verified manual snapshot; not an automated feed';});
     }
+    if(s.id==='myfxbook'&&s.original.record?.provenance==='verified_public_page')detail(r.meta,'Provider-stated public delay',s.original.record.provider_delay_minutes+' minutes');
+    if(s.id==='tradersentiments'&&M.stamp(s.original.record?.provider_reported_at_utc))detail(r.meta,'Provider-reported update (UK)',uk(s.original.record.provider_reported_at_utc)+' · provider metadata');
     if(s.native_survey){
       const n=s.native_survey,expired=health.state==='stale';
       r.status.textContent=errors?'Refresh unverified':health.state==='invalid_time'?'Check timestamps':expired?'Older weekly survey':'Verified weekly snapshot';

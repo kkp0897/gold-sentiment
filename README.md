@@ -8,7 +8,7 @@ Seven audited providers appear in eight separate rows in one compact, mobile-fri
 | --- | --- | --- |
 | Polymarket | Daily Up/Down contract prices | Existing Gamma/CLOB collector and timestamped history |
 | Trader Sentiments | Buy/Sell positioning | Manually verified 6 December 2026 audit snapshot |
-| Myfxbook | Provider-defined XAUUSD Long/Short percentages | Fixed authenticated API-test snapshot, 7 December 2026 |
+| Myfxbook | Provider-defined XAUUSD Long/Short percentages | Verified public-page snapshot; provider states a 60-minute delay |
 | Dukascopy | SWFX XAU/USD Long/Short positioning | Manually verified 6 December 2026 audit snapshot |
 | TradingView | OANDA:XAUUSD daily technical rating/counts | Manually verified 6 December 2026 audit snapshot |
 | Kitco analysts / retail | Separate weekly bullish/bearish/neutral survey populations | Fixed verified article snapshot, published 4 December 2026 |
@@ -43,3 +43,9 @@ This is a small attributed personal-research observation, not an API mirror, his
 The user approved the independent Kitco lab presentation and requested it be put into action. v4.0 adds two Kitco rows while preserving the v3.0 layout and earlier immutable releases. Both populations belong to one provider: 11 Wall Street analysts and 130 Main Street online votes. Source publication/verification times, sample sizes, neutral values and weekly horizons are visible or expandable. These are fixed verified observations, not live positioning or scheduled Kitco collection.
 
 The original fact record from the private Kitco lab is preserved unchanged as `data/kitco-survey.json`; it contains no article body. Labels keep the published rounded percentages (totals 99% and 101%). Bar widths represent original vote counts, never silently normalized source percentages. Missing percentages stay null, missing counts suppress bars and weekly age warnings use an eight-day publication-age threshold. The original two automated collectors, credentials boundary and raw histories are unchanged. Source: [Kitco original survey](https://www.kitco.com/news/article/2026-12-04/wall-street-abandons-bearish-bias-after-gold-flirts-3800-main-street).
+
+## Manual source refresh — 8 December 2026
+
+At the user's request, the original provider displays were rechecked and the fixed observation files refreshed. Trader Sentiments: 57 Long / 43 Short (provider metadata reports 14:57 UTC); Dukascopy: 67.28 Long / 32.72 Short; TradingView 1-day: Sell, with 7 Buy / 9 Neutral / 10 Sell. Myfxbook's official public page still showed 56 Long / 44 Short and explicitly stated a 60-minute delay. The Myfxbook refresh is a public-page verification, not a new authenticated API request; its source provenance and status label reflect that distinction.
+
+Original and refreshed minimal observations are retained in `data/snapshot-history.jsonl` without copying credentials or raw responses. `data/refresh-status.json` records the manual checks. Kitco's 4 December publication and votes are unchanged: no newer weekly survey was found in the source checks, and checking it again does not create a new survey. Polymarket and XOOMAR continue genuine API collection via the existing workflow. Release tags, including v4.0, remain untouched; the approved presentation is unchanged apart from honest source-status text.

@@ -1,0 +1,9 @@
+{
+  "checked_at_utc": "2026-12-08T15:27:15Z",
+  "tradersentiments": "Verified original provider page: 57 Long / 43 Short",
+  "dukascopy": "Verified original current widget: 67.28 Long / 32.72 Short",
+  "tradingview": "Verified original daily widget: Sell; 7 Buy, 9 Neutral, 10 Sell",
+  "myfxbook": "Verified public page: 56 Long / 44 Short; provider states 60-minute delay. No API login or session reused.",
+  "kitco": "No newer weekly survey found in source checks; original 4 December publication and votes retained.",
+  "automated_sources": "Polymarket and XOOMAR will collect genuinely through the normal deployment workflow."
+}

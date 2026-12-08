@@ -1,13 +1,14 @@
 {
   "id": "myfxbook",
   "instrument": "XAU/USD",
-  "observed_at_utc": "2026-12-07T17:13:48.101423Z",
+  "observed_at_utc": "2026-12-08T15:27:15Z",
   "source_updated_at_utc": null,
   "source_url": "https://www.myfxbook.com/community/outlook/XAUUSD",
-  "method": "Two authenticated API test observations verified in the independent private lab; session logout confirmed",
-  "provenance": "authenticated_api_test",
+  "method": "Manual verification of the official public XAUUSD outlook page; not a new authenticated API request",
+  "provenance": "verified_public_page",
   "bullish": 56,
   "bearish": 44,
   "bullish_label": "Long",
-  "bearish_label": "Short"
+  "bearish_label": "Short",
+  "provider_delay_minutes": 60
 }

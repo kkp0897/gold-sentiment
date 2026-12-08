@@ -77,7 +77,8 @@
   }
   function snapshot(d) {
     if(!d||!['tradersentiments','dukascopy','tradingview','myfxbook'].includes(d.id)||d.instrument!=='XAU/USD'||!stamp(d.observed_at_utc)||d.source_updated_at_utc!==null||typeof d.source_url!=='string'||!d.source_url.startsWith('https://'))throw Error('Invalid verified snapshot.');
-    if(d.id==='myfxbook'&&(d.provenance!=='authenticated_api_test'||d.source_url!=='https://www.myfxbook.com/community/outlook/XAUUSD'||d.bullish_label!=='Long'||d.bearish_label!=='Short'))throw Error('Invalid Myfxbook provenance.');
+    if(d.id==='myfxbook'&&(!['authenticated_api_test','verified_public_page'].includes(d.provenance)||d.source_url!=='https://www.myfxbook.com/community/outlook/XAUUSD'||d.bullish_label!=='Long'||d.bearish_label!=='Short'))throw Error('Invalid Myfxbook provenance.');
+    if(d.id==='myfxbook'&&d.provenance==='verified_public_page'&&(!Number.isInteger(d.provider_delay_minutes)||!finite(d.provider_delay_minutes,0,1440)))throw Error('Missing provider delay for public-page snapshot.');
     const s=create(d.id);s.mode='verified_snapshot';s.collected_at_utc=d.observed_at_utc;s.original={path:d.id==='myfxbook'?'./data/myfxbook-snapshot.json':'./data/verified-snapshots.json',observation_id:d.id+':'+d.observed_at_utc,record:d};
     s.availability={state:'saved',detail:'Manually verified audit snapshot. Not a live feed; source update time and automatic refresh are unavailable.'};s.history_note='Manually verified observation only; no automated history or change baseline.';
     if(d.id==='tradingview'){
@@ -89,6 +90,7 @@
       s.percentages.neutral.reason='Not supplied by the provider.';
     }
     if(d.id==='myfxbook'){s.availability.detail='Verified authenticated API-test snapshot. Not an automated feed. Source update time, delay and exact positioning denominator remain unverified.';s.history_note='One promoted snapshot; original test history stays in the private lab. No scheduled refresh.';}
+    if(d.id==='myfxbook'&&d.provenance==='verified_public_page'){s.availability.detail='Verified original public-page snapshot. Not an automated feed. The provider states '+d.provider_delay_minutes+' minutes of delay; exact source update time is unknown.';s.history_note='Original API test and refreshed snapshots are archived; no scheduled Myfxbook refresh.';s.quality.push('Provider states public readings are delayed by '+d.provider_delay_minutes+' minutes.');}
     return validate(s);
   }
   function survey(record,populationId) {

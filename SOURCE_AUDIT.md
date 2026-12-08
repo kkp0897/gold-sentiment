@@ -100,3 +100,10 @@ The official API documents personal-data access, free software guidance, a free 
 The original article fact record, verified in the independent private Kitco lab, is copied byte-for-byte into the public package as a small attributed research figure, without the article body or images. It was published 4 December 2026 at 17:51:53 −05:00. Wall Street: 5 bullish, 2 bearish, 4 neutral (11 analysts), with published percentages 45/18/36. Main Street: 67 bullish, 40 bearish, 23 neutral (130 votes), with published percentages 52/31/18. Counts and published percentages are retained separately. No normalization or invented neutral share is applied. The two populations are not combined, and represent one provider.
 
 The horizon is the article's week-ahead description; exact forecast dates are not manufactured. Publication time, article modification and manual verification time are distinct. Survey age uses publication time and an eight-day threshold, separate from daily source freshness. No Kitco background collector or paid service is introduced. Original v3.0 observations and histories remain intact.
+
+
+## Manual refresh — 8 December 2026
+
+Provider checks at approximately 15:24–15:27 UK verified Trader Sentiments 57/43, Dukascopy 67.28/32.72 and TradingView's daily Sell rating with 7 Buy / 9 Neutral / 10 Sell. Trader Sentiments' provider-reported update was 14:57 UTC; underlying trade times remain unverified. Myfxbook's public original page showed 56/44 and stated a 60-minute delay. No logged-out API session or screenshot credentials were reused; that record is explicitly a verified public-page observation, not an authenticated API result. Observation times reflect the source checks, not page loads or workflow runs.
+
+Previous and refreshed minimal records are archived separately in append-only snapshot history. Kitco source discovery still identified the 4 December weekly survey; its publication date, verification record and vote data are unchanged. Daily automated collectors run normally after publication. No claim is made that all sources share the same observation instant, underlying update time or measurement basis.
