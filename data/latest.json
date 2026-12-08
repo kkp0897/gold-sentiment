@@ -12,44 +12,44 @@
   "market_slug": "xauusd-up-or-down-on-december-8-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-8-2026",
   "ends_at_utc": "2026-12-08T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-08T10:02:04.712828Z",
-  "retrieved_at_utc": "2026-12-08T10:02:05.596185Z",
-  "source_updated_at_utc": "2026-12-08T10:00:31.535286Z",
-  "up": 0.495,
-  "down": 0.505,
-  "volume_usd": 242.518659,
-  "liquidity_usd": 1397.1306,
+  "observation_started_at_utc": "2026-12-08T15:12:22.424151Z",
+  "retrieved_at_utc": "2026-12-08T15:12:23.326458Z",
+  "source_updated_at_utc": "2026-12-08T15:10:31.475415Z",
+  "up": 0.515,
+  "down": 0.485,
+  "volume_usd": 342.435036,
+  "liquidity_usd": 964.6386,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "713048225092097363309440126399564785043621869816167522113408554840103059456",
-      "timestamp_utc": "2026-12-08T10:01:59.495000Z",
-      "hash": "f07d10221c8a7a8b5b2d6d047b65b24a635300f5",
-      "best_bid": 0.48,
-      "best_ask": 0.54,
-      "spread": 0.06,
-      "last_trade_price": 0.53
+      "timestamp_utc": "2026-12-08T15:12:20.925000Z",
+      "hash": "58df9708aedcb05052cc4c2b3a825834171c24e3",
+      "best_bid": 0.47,
+      "best_ask": 0.52,
+      "spread": 0.05,
+      "last_trade_price": 0.63
     },
     "Down": {
       "token_id": "713048225092097363309440126399564785043621869816167522113408554840103059457",
-      "timestamp_utc": "2026-12-08T10:01:59.495000Z",
-      "hash": "28bf8819902f2594f7c05e31d0b0c494e31fcaaa",
-      "best_bid": 0.46,
-      "best_ask": 0.52,
-      "spread": 0.06,
-      "last_trade_price": 0.53
+      "timestamp_utc": "2026-12-08T15:12:20.925000Z",
+      "hash": "98de0f1541fccfc64f814189630098cae741be8d",
+      "best_bid": 0.48,
+      "best_ask": 0.53,
+      "spread": 0.05,
+      "last_trade_price": 0.63
     }
   },
   "flags": [
     "Trading volume is low (under $1,000).",
-    "Market metadata reports ready=false.",
-    "9am target inferred from workflow creation time; observation uses actual fetch time."
+    "Liquidity is low (under $1,000).",
+    "Market metadata reports ready=false."
   ],
-  "trigger": "schedule",
-  "scheduled_for_utc": "2026-12-08T09:00:00.000000Z",
-  "schedule_basis": "inferred_from_run_created_at",
-  "delay_seconds": 3725,
-  "collection_key": "github-run:48035456751",
-  "observation_id": "ff4e625b71598a5c81ea85f45b9f6c563eed653f02fc2dfc91f21328bdbdc456"
+  "trigger": "push",
+  "scheduled_for_utc": null,
+  "schedule_basis": null,
+  "delay_seconds": null,
+  "collection_key": "github-run:48090623838",
+  "observation_id": "fe2460bd06bc238a9e5d71a4b23b3fa2aeaa5be2e0ca272c602393a81550c005"
 }
