@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "attempted_at_utc": "2026-12-14T10:47:41.841276Z",
-  "completed_at_utc": "2026-12-14T10:47:42.399124Z",
+  "attempted_at_utc": "2026-12-15T10:37:27.071686Z",
+  "completed_at_utc": "2026-12-15T10:37:27.790081Z",
   "error": null,
-  "observation_id": "2be2a62069eab149e1f7b2d7a5fd517994cc7b337a48a173640bf19e043e9720",
+  "observation_id": "502417120306b51dd95837848b68133bedd20dd1df08720b9626a7a50b660cba",
   "trigger": "schedule",
-  "scheduled_for_utc": "2026-12-14T09:00:00.000000Z",
+  "scheduled_for_utc": "2026-12-15T09:00:00.000000Z",
   "schedule_basis": "inferred_from_run_created_at",
-  "delay_seconds": 6462,
-  "collection_key": "github-run:49268655896"
+  "delay_seconds": 5847,
+  "collection_key": "github-run:49520473900"
 }
