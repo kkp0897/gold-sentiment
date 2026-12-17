@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "attempted_at_utc": "2026-12-16T09:45:01.906503Z",
-  "completed_at_utc": "2026-12-16T09:45:02.317451Z",
+  "attempted_at_utc": "2026-12-17T09:39:51.448974Z",
+  "completed_at_utc": "2026-12-17T09:39:51.877273Z",
   "error": null,
-  "collection_key": "github-run:49767190852"
+  "collection_key": "github-run:50022814797"
 }
