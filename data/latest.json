@@ -12,33 +12,33 @@
   "market_slug": "xauusd-up-or-down-on-december-21-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-21-2026",
   "ends_at_utc": "2026-12-21T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-19T09:29:20.472041Z",
-  "retrieved_at_utc": "2026-12-19T09:29:21.035718Z",
-  "source_updated_at_utc": "2026-12-19T09:26:16.839228Z",
+  "observation_started_at_utc": "2026-12-20T09:28:48.197041Z",
+  "retrieved_at_utc": "2026-12-20T09:28:48.987335Z",
+  "source_updated_at_utc": "2026-12-20T09:28:22.560717Z",
   "up": 0.52,
   "down": 0.48,
-  "volume_usd": 66.830473,
-  "liquidity_usd": 236.767,
+  "volume_usd": 132.113302,
+  "liquidity_usd": 85.467,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "809689497611227540813044875110783920477433458945216514364394080499079839744",
-      "timestamp_utc": "2026-12-19T09:28:30.408000Z",
-      "hash": "fb6c61ae510c7683468fc0961095cfed20c5a62d",
+      "timestamp_utc": "2026-12-20T09:28:47.468000Z",
+      "hash": "0b142a565c52902e6df12f260ee43fcffbc67461",
       "best_bid": 0.5,
       "best_ask": 0.54,
       "spread": 0.04,
-      "last_trade_price": 0.5
+      "last_trade_price": 0.46
     },
     "Down": {
       "token_id": "809689497611227540813044875110783920477433458945216514364394080499079839745",
-      "timestamp_utc": "2026-12-19T09:28:30.408000Z",
-      "hash": "ee535428d7a2af690b8c59f10ef509aeae2ecc09",
+      "timestamp_utc": "2026-12-20T09:28:47.468000Z",
+      "hash": "4c87137cbff66807c819b78698a6213416374433",
       "best_bid": 0.46,
       "best_ask": 0.5,
       "spread": 0.04,
-      "last_trade_price": 0.5
+      "last_trade_price": 0.46
     }
   },
   "flags": [
@@ -48,9 +48,9 @@
     "9am target inferred from workflow creation time; observation uses actual fetch time."
   ],
   "trigger": "schedule",
-  "scheduled_for_utc": "2026-12-19T09:00:00.000000Z",
+  "scheduled_for_utc": "2026-12-20T09:00:00.000000Z",
   "schedule_basis": "inferred_from_run_created_at",
-  "delay_seconds": 1761,
-  "collection_key": "github-run:50470893013",
-  "observation_id": "14bd88c353e226ce0be2bc56ee48334573228818741edbf1172429c4debdffd6"
+  "delay_seconds": 1728,
+  "collection_key": "github-run:50607649868",
+  "observation_id": "78c7b2750faf9d29d3ce49666e65ca7bce5474c8973b49e007fa6037408a6806"
 }
