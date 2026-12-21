@@ -12,42 +12,43 @@
   "market_slug": "xauusd-up-or-down-on-december-21-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-21-2026",
   "ends_at_utc": "2026-12-21T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-21T08:45:42.460148Z",
-  "retrieved_at_utc": "2026-12-21T08:45:42.888891Z",
-  "source_updated_at_utc": "2026-12-21T08:42:20.726238Z",
-  "up": 0.34,
-  "down": 0.66,
-  "volume_usd": 2175.06541,
-  "liquidity_usd": 1431.41222102,
+  "observation_started_at_utc": "2026-12-21T09:49:36.970488Z",
+  "retrieved_at_utc": "2026-12-21T09:49:37.771203Z",
+  "source_updated_at_utc": "2026-12-21T09:48:22.453785Z",
+  "up": 0.405,
+  "down": 0.595,
+  "volume_usd": 2213.623031,
+  "liquidity_usd": 1314.481,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "809689497611227540813044875110783920477433458945216514364394080499079839744",
-      "timestamp_utc": "2026-12-21T08:45:35.490000Z",
-      "hash": "c43ede2271b5c85095dcece395d8ffa0adb39a0f",
-      "best_bid": 0.3,
-      "best_ask": 0.38,
-      "spread": 0.08,
-      "last_trade_price": 0.62
+      "timestamp_utc": "2026-12-21T09:49:24.735000Z",
+      "hash": "17ee42b4a2fb938cc0085bb23090f009de5874b9",
+      "best_bid": 0.37,
+      "best_ask": 0.44,
+      "spread": 0.07,
+      "last_trade_price": 0.46
     },
     "Down": {
       "token_id": "809689497611227540813044875110783920477433458945216514364394080499079839745",
-      "timestamp_utc": "2026-12-21T08:45:35.490000Z",
-      "hash": "fdc5fda992744738fba04390aaeed70c5eb6a138",
-      "best_bid": 0.62,
-      "best_ask": 0.7,
-      "spread": 0.08,
-      "last_trade_price": 0.62
+      "timestamp_utc": "2026-12-21T09:49:24.735000Z",
+      "hash": "d7649f891713e395455ef9ae63a7318260a96e57",
+      "best_bid": 0.56,
+      "best_ask": 0.63,
+      "spread": 0.07,
+      "last_trade_price": 0.46
     }
   },
   "flags": [
-    "Market metadata reports ready=false."
+    "Market metadata reports ready=false.",
+    "9am target inferred from workflow creation time; observation uses actual fetch time."
   ],
-  "trigger": "push",
-  "scheduled_for_utc": null,
-  "schedule_basis": null,
-  "delay_seconds": null,
-  "collection_key": "github-run:50763004193",
-  "observation_id": "1f75af22614c479c4f3ec6b5d04b80ee5a9655d10aba8e0a3dff68c3618933e4"
+  "trigger": "schedule",
+  "scheduled_for_utc": "2026-12-21T09:00:00.000000Z",
+  "schedule_basis": "inferred_from_run_created_at",
+  "delay_seconds": 2977,
+  "collection_key": "github-run:50773776834",
+  "observation_id": "f5801c134a8c6237f58498307b227e80393fdd171992b9101adf011909f42e70"
 }
