@@ -47,29 +47,42 @@
     if(source.overlap_note)expanded.insertBefore(el('p','notice overlap-note',source.overlap_note),link);
     $('sources').append(card);
     const refs={card,status,horizon,fields,comparison,score,availability,meta,warnings,native,link,compactBull,compactBear,bar,segments,updated,type};cards.set(source.id,refs);
-    let providerLoaded=false;expanded.addEventListener('toggle',()=>{if(!expanded.open||providerLoaded)return;providerLoaded=true;if(source.id==='tradingview')addTradingView(native);if(source.id==='tradersentiments')addTraderSentiments(native);});
+    if(['tradingview','tradersentiments'].includes(source.id)){
+      heading.classList.add('native-heading');
+      const display=el('div','provider-display');
+      const credit=el('a','source-link','Open '+source.name+' · XAUUSD');
+      credit.href=source.url;credit.target='_blank';credit.rel='noopener noreferrer';
+      card.insertBefore(display,expanded);
+      card.insertBefore(credit,expanded);
+      summary.textContent='Archived snapshot and details';
+      expanded.insertBefore(rowMeta,horizon);
+      expanded.insertBefore(bar,horizon);
+      expanded.insertBefore(el('p','secondary','The provider controls the displayed reading. Its timestamp cannot be verified here. Saved figures below are historical.'),rowMeta);
+      refs.reload=()=>{
+        display.replaceChildren();
+        if(source.id==='tradingview')addTradingView(display);
+        else addTraderSentiments(display);
+      };
+    }
     if(source.id==='xoomar')addExcerpt(native,refs);
     return refs;
   }
   function disclosure(parent,label,open=false) {const d=el('details','provider-details');d.open=open;d.append(el('summary',null,label));parent.append(d);return d;}
   function addTradingView(parent) {
     const d=parent;
-    d.append(el('p','secondary','Initial interval: 1 day. The selected widget interval can change; source time and percentage history are not exposed to this dashboard.'));
     const container=el('div','tradingview-widget-container');container.style.height='425px';container.style.width='100%';
     const inner=el('div','tradingview-widget-container__widget');container.append(inner);
     const script=document.createElement('script');script.async=true;script.src='https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js';
     script.textContent=JSON.stringify({interval:'1D',width:'100%',height:425,isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:true,displayMode:'single',locale:'en',colorTheme:'dark'});
     container.append(script);d.append(container);
-    d.append(el('p','secondary','Technical analysis provided by TradingView. If the widget is unavailable, use the original-source link below.'));
   }
   function addTraderSentiments(parent) {
     const d=parent,frame=el('iframe','provider-frame');
-    frame.src='https://tradersentiments.com/widget/sentiment/forex?theme=dark&layout=table&pairs=XAUUSD&search=true';
-    frame.title='Trader Sentiments XAUUSD positioning widget';frame.height='360';frame.width='100%';frame.loading='eager';
+    frame.src='https://tradersentiments.com/widget/sentiment/forex?theme=dark&layout=table&pairs=XAUUSD&search=false';
+    frame.title='Trader Sentiments XAUUSD positioning widget';frame.height='240';frame.width='100%';frame.loading='eager';
     d.append(frame);
     const credit=el('p','secondary','Live Market Sentiment provided by '),link=el('a',null,'TraderSentiments');
     link.href='https://tradersentiments.com/sentiment/forex';link.target='_blank';link.rel='noopener noreferrer';credit.append(link);d.append(credit);
-    d.append(el('p','secondary','Provider-defined Buy/Sell and interpretation labels are shown unchanged. Its “LIVE” label is not an independently verified timestamp.'));
   }
   function addExcerpt(parent,refs) {
     const d=disclosure(parent,'Original attributed excerpt and source credit'),frame=el('iframe','excerpt-frame');
@@ -129,8 +142,8 @@
         r.compactBull.textContent=s.native_reading.rating;r.compactBull.classList.remove('bullish');r.compactBull.setAttribute('aria-label','Daily technical rating '+s.native_reading.rating);r.compactBear.hidden=true;
         r.card.querySelector('.summary-heading').classList.add('score-heading');r.bar.hidden=true;
         const c=s.native_reading.counts;r.type.textContent='Technical indicators · 1 day';
-        let counts=r.card.querySelector('.native-counts');if(!counts){counts=el('div','native-counts');r.card.insertBefore(counts,r.type);}counts.replaceChildren(el('span','bullish',c.buy+' Buy'),el('span','neutral',c.neutral+' Neutral'),el('span','bearish',c.sell+' Sell'));
-        let countBar=r.card.querySelector('.native-count-bar');if(!countBar){countBar=el('div','native-count-bar');countBar.setAttribute('role','img');r.card.insertBefore(countBar,r.type);}
+        let counts=r.card.querySelector('.native-counts');if(!counts){counts=el('div','native-counts');r.native.append(counts);}counts.replaceChildren(el('span','bullish',c.buy+' Buy'),el('span','neutral',c.neutral+' Neutral'),el('span','bearish',c.sell+' Sell'));
+        let countBar=r.card.querySelector('.native-count-bar');if(!countBar){countBar=el('div','native-count-bar');countBar.setAttribute('role','img');r.native.append(countBar);}
         const total=c.buy+c.neutral+c.sell;countBar.hidden=total===0;countBar.replaceChildren();
         for(const [key,tone] of [['buy','bullish'],['neutral','neutral'],['sell','bearish']]){const segment=el('span',tone);segment.style.width=total?100*c[key]/total+'%':'0%';countBar.append(segment);}
         countBar.setAttribute('aria-label',c.buy+' Buy, '+c.neutral+' Neutral, '+c.sell+' Sell technical indicators. Bar widths represent counts, not trader percentages.');
@@ -172,6 +185,14 @@
       if(known){figure.querySelector('.score-marker').style.left=((v+1)/2*100)+'%';figure.querySelector('.native-score-scale').setAttribute('aria-label','Composite score '+v+' on a scale from minus one bearish to zero neutral to plus one bullish. This is not a probability.');}
     }
     if(s.id==='polymarket'){r.type.textContent='Prediction market · Up / Down';renderMarketDetails(s,r);}
+    r.card.classList.toggle('old-reading',!r.reload && ['stale','ended','invalid_time'].includes(health.state));
+    if(r.reload){
+      r.card.querySelector('.summary-heading').classList.add('native-heading');
+      r.compactBull.hidden=r.compactBear.hidden=true;
+      r.type.textContent=(s.id==='tradingview'?'Technical indicators':'Trader positioning')+' · Provider time unknown';
+      if(s.original.record)detail(r.meta,'Archived reading',s.native_reading?.rating ||
+        r.compactBull.textContent+' buy / '+r.compactBear.textContent+' sell');
+    }
 
   }
   function renderMarketDetails(s,r) {
@@ -231,8 +252,14 @@
     render();renderHistory();
   }
   ['polymarket','tradersentiments','myfxbook','dukascopy','kitco_wall_street','kitco_main_street','tradingview','xoomar'].forEach(id=>createCard(sources.get(id)));render();
-  $('refresh').addEventListener('click',load);
+  function refreshViews(){
+    for(const card of cards.values())card.reload?.();
+    load();
+  }
+  $('refresh').addEventListener('click',refreshViews);
   setInterval(render,60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(Date.now()-lastChecked>60000)load();}});
-  load();
+  const check=()=>{if(!document.hidden && Date.now()-lastChecked>=15*60000)refreshViews();};
+  setInterval(check,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();check();}});
+  refreshViews();
 })();

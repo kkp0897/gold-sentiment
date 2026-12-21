@@ -35,3 +35,4 @@ h1{font-size:clamp(2rem,7vw,2.75rem);line-height:1.1;letter-spacing:-.04em;margi
 @media(max-width:360px){#xoomar-card .summary-heading{gap:8px}#xoomar-card .summary-percentage{font-size:1rem}.score-legend{font-size:.64rem}}
 
 .survey-sample{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;margin:7px 0 5px}.survey-sample strong{color:#bfc0c2;font-weight:650}.survey-sample>span{color:#aaa}@media(max-width:360px){.survey-sample{font-size:.72rem}}
+.old-reading .summary-percentage,.old-reading .sentiment-bar,.old-reading .native-score-figure{filter:grayscale(1)}.provider-display{margin-top:10px}.provider-display .secondary{margin:4px 0}.provider-display+ .source-link{display:inline-block;margin:6px 0}.provider-display iframe{border:0}
