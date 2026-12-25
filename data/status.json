@@ -1,11 +1,12 @@
 {
-  "ok": false,
-  "attempted_at_utc": "2026-12-24T09:44:09.186431Z",
-  "completed_at_utc": "2026-12-24T09:44:09.325003Z",
-  "error": "Event expiry disagrees with market date / 5pm ET; review source rules",
+  "ok": true,
+  "attempted_at_utc": "2026-12-25T09:41:24.518206Z",
+  "completed_at_utc": "2026-12-25T09:41:25.055821Z",
+  "error": null,
+  "observation_id": "a05d284332950073754dbb902ca6b27da8d64a4f56983218d2f04ee749555398",
   "trigger": "schedule",
-  "scheduled_for_utc": "2026-12-24T09:00:00.000000Z",
+  "scheduled_for_utc": "2026-12-25T09:00:00.000000Z",
   "schedule_basis": "inferred_from_run_created_at",
-  "delay_seconds": 2649,
-  "collection_key": "github-run:51558292405"
+  "delay_seconds": 2485,
+  "collection_key": "github-run:51764667882"
 }
