@@ -12,33 +12,33 @@
   "market_slug": "xauusd-up-or-down-on-december-28-2026",
   "market_url": "https://polymarket.com/event/xauusd-up-or-down-on-december-28-2026",
   "ends_at_utc": "2026-12-28T22:00:00.000000Z",
-  "observation_started_at_utc": "2026-12-25T09:41:24.518206Z",
-  "retrieved_at_utc": "2026-12-25T09:41:25.053080Z",
-  "source_updated_at_utc": "2026-12-25T09:40:04.413194Z",
-  "up": 0.48,
-  "down": 0.52,
-  "volume_usd": 4.081634,
-  "liquidity_usd": 154.87836666,
+  "observation_started_at_utc": "2026-12-26T09:28:50.387694Z",
+  "retrieved_at_utc": "2026-12-26T09:28:50.931805Z",
+  "source_updated_at_utc": "2026-12-26T09:28:06.364241Z",
+  "up": 0.485,
+  "down": 0.515,
+  "volume_usd": 6.004711,
+  "liquidity_usd": 207.69766666,
   "ready": false,
   "accepting_orders": true,
   "orderbooks": {
     "Up": {
       "token_id": "599626725783066056732256069978550018754779350442884523324177254298089947136",
-      "timestamp_utc": "2026-12-25T09:41:17.041000Z",
-      "hash": "9ca5b30c5c4625349ad8de41f96735d6b0beca05",
-      "best_bid": 0.47,
+      "timestamp_utc": "2026-12-26T09:28:45.697000Z",
+      "hash": "806b8318a3d292efe731c4733fe2c4a0498fe2e1",
+      "best_bid": 0.48,
       "best_ask": 0.49,
-      "spread": 0.02,
-      "last_trade_price": 0.51
+      "spread": 0.01,
+      "last_trade_price": 0.48
     },
     "Down": {
       "token_id": "599626725783066056732256069978550018754779350442884523324177254298089947137",
-      "timestamp_utc": "2026-12-25T09:41:17.041000Z",
-      "hash": "fd233a49c4d0d563a2bf0a4dd7e90d6014773c0d",
+      "timestamp_utc": "2026-12-26T09:28:45.697000Z",
+      "hash": "ff23d5859b2f47b65fdbda22e14edc7e6f7192c6",
       "best_bid": 0.51,
-      "best_ask": 0.53,
-      "spread": 0.02,
-      "last_trade_price": 0.51
+      "best_ask": 0.52,
+      "spread": 0.01,
+      "last_trade_price": 0.48
     }
   },
   "flags": [
@@ -48,9 +48,9 @@
     "9am target inferred from workflow creation time; observation uses actual fetch time."
   ],
   "trigger": "schedule",
-  "scheduled_for_utc": "2026-12-25T09:00:00.000000Z",
+  "scheduled_for_utc": "2026-12-26T09:00:00.000000Z",
   "schedule_basis": "inferred_from_run_created_at",
-  "delay_seconds": 2485,
-  "collection_key": "github-run:51764667882",
-  "observation_id": "a05d284332950073754dbb902ca6b27da8d64a4f56983218d2f04ee749555398"
+  "delay_seconds": 1730,
+  "collection_key": "github-run:51928276821",
+  "observation_id": "4c2572fdfc13d145710f49518b905f782ef591b190e0d3013bdf87efdc665b2c"
 }
